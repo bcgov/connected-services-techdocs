@@ -193,7 +193,7 @@ The following upgrades to `sdx-p2p-consumer.r1` are required:
 | Upgrade | Purpose |
 |---|---|
 | `token` | Verify access token issued by an approved IAM provider (authorized party: client integration) |
-| `acl` | Verify client represents the SDX client subsystem |
+| `acl` | Verify client represents the P2P client subsystem |
 | `tokenExchange` | Connected Services Link - Initiate token exchange for cross-privacy zone requests |
 | `sign` | Standard Edge Runtime token added as an `X-Edge-Token` header |
 | `verify` | Verification of Edge Runtime token on response from Provider |
@@ -201,12 +201,12 @@ The following upgrades to `sdx-p2p-consumer.r1` are required:
 
 ##### Token exchange scopes
 
-When the `token` and `tokenExchange` upgrades are configured together, SDX
+When the `token` and `tokenExchange` upgrades are configured together, P2P
 obtains the requested scopes from the `scope` claim in the token already
 verified by the `token` upgrade. Duplicate values are removed, and the
 resulting list is sent to the authorization server in the token-exchange
 request. This prevents the exchange from defaulting to every scope available
-to the SDX exchange client.
+to the P2P exchange client.
 
 Kong determines execution order from plugin priority: `jwt-keycloak` (1005)
 runs before `token-exchange` (930), regardless of the order in which the
@@ -243,13 +243,13 @@ The paired `jwt-keycloak` plugin accepts the subject token only from the
 
 The `tokenExchange.scopes` setting remains available only to plugin routes
 that explicitly use configured-scope mode. It is not an automatic fallback
-for an SDX scope-transfer route.
+for an P2P scope-transfer route.
 
 The successful token response may omit `scope` when the granted scopes match
 the request, as defined by
 [RFC 8693 section 2.2.1](https://www.rfc-editor.org/rfc/rfc8693.html#section-2.2.1).
-If the response declares a different scope set, SDX logs the requested and
-granted sets as a warning and continues with the exchanged token. SDX does not
+If the response declares a different scope set, P2P logs the requested and
+granted sets as a warning and continues with the exchanged token. P2P does not
 decode or introspect the exchanged token to perform this comparison.
 
 ##### Token exchange audiences
@@ -260,11 +260,11 @@ purposes:
 | Audience | Where it is supplied | Requirement and purpose |
 |---|---|---|
 | Consumer endpoint audience | Original token `aud`; checked through `token.allowedAud` | The original token must satisfy the consumer endpoint's normal token validation. |
-| SDX exchange client | `tokenExchange.clientId` and original token `aud` | Required in the original token when token exchange is enabled. It authorizes this SDX client to exchange the token and is retained so the exchanged token can be used for a subsequent SDX call. |
-| Target resource audiences | Original token `aud` | The requesting client requests any audiences required by the provider API or another downstream resource. SDX preserves them during exchange. |
-| Configured audience | `tokenExchange.audience` | Optional. When set, SDX adds it to the requested audience set and removes duplicates. |
+| P2P exchange client | `tokenExchange.clientId` and original token `aud` | Required in the original token when token exchange is enabled. It authorizes this P2P client to exchange the token and is retained so the exchanged token can be used for a subsequent P2P call. |
+| Target resource audiences | Original token `aud` | The requesting client requests any audiences required by the provider API or another downstream resource. P2P preserves them during exchange. |
+| Configured audience | `tokenExchange.audience` | Optional. When set, P2P adds it to the requested audience set and removes duplicates. |
 
-SDX reads `aud` only from the token already verified by the `token` upgrade. It
+P2P reads `aud` only from the token already verified by the `token` upgrade. It
 accepts a string or an array, requires an exact match for
 `tokenExchange.clientId`, retains that client, preserves the other original
 audiences, and removes exact duplicates. Every resulting value is encoded as
@@ -282,26 +282,26 @@ Token-exchange request:
   audience=downstream-client
 ```
 
-The retained SDX exchange client allows the provider to use the exchanged
-token for a subsequent SDX call. The provider resource and downstream
+The retained P2P exchange client allows the provider to use the exchanged
+token for a subsequent P2P call. The provider resource and downstream
 audiences are present because the requesting client requested them in the
 original token.
 
-`tokenExchange.audience` is optional. If it is set, SDX merges that value with
+`tokenExchange.audience` is optional. If it is set, P2P merges that value with
 the verified original audiences and removes duplicates. This supports both
 connections that use a configured audience and connections whose target
-audiences are already present in the original token. Some SDX provisioning
+audiences are already present in the original token. Some P2P provisioning
 policies may continue to require or populate the configured value.
 
 When no provider or downstream resource requires another audience, an original
-token containing only the SDX exchange client is valid and SDX requests only
+token containing only the P2P exchange client is valid and P2P requests only
 that client.
 
-Without the `tokenExchange` upgrade, SDX does not replace the bearer token. The
+Without the `tokenExchange` upgrade, P2P does not replace the bearer token. The
 requesting client must then obtain an original token that already contains the
 audience expected by the target resource.
 
-Keycloak must be able to resolve every requested audience through the SDX
+Keycloak must be able to resolve every requested audience through the P2P
 exchange client's roles, client scopes, and audience mappers. Explicit
 `audience` parameters constrain the intended recipients; they do not make an
 otherwise unavailable audience resolvable.
@@ -330,14 +330,14 @@ Provider APIs must not depend on them.
 When the consumer Edge Runtime applies the `tokenExchange` upgrade, it also
 adds `X-SDX-Original-AZP`. This value comes from the `azp` claim of the token
 verified by the preceding `token` upgrade, before the exchanged token replaces
-the request authorization. SDX replaces a caller-supplied value and omits the
+the request authorization. P2P replaces a caller-supplied value and omits the
 header when it cannot obtain a usable `azp`.
 
-Which of these headers select a route, and which ones SDX overwrites, are
+Which of these headers select a route, and which ones P2P overwrites, are
 recorded in the
 [P2P routing contract](../reference/p2p-routing-contract.md). Which values a
 provider may trust are recorded in the
-[SDX Data Access Protocol](../reference/data-access-protocol.md#header-trust).
+[P2P Data Access Protocol](../reference/data-access-protocol.md#header-trust).
 
 ## Next steps
 

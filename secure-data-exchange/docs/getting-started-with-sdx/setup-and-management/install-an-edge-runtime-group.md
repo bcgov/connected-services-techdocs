@@ -41,12 +41,12 @@ flowchart TD
     work with the API Program Services (APS) team through your onboarding ticket.
 
 !!! note "Alternative names"
-    SDX Edge Runtime Group is also referred to as "*Edge Runtime*",
+    P2P Edge Runtime Group is also referred to as "*Edge Runtime*",
     "*Edge Runtime Group*", or "*Runtime Group*".
 
 To learn more about the communication protocol between a client Edge Runtime
 Group and a service Edge Runtime Group, visit the
-[SDX Data Access Protocol](../reference/data-access-protocol.md) document.
+[P2P Data Access Protocol](../reference/data-access-protocol.md) document.
 
 ## Compare hosting options
 
@@ -195,8 +195,8 @@ default routes and controls for this runtime group.
 
 !!! note "Granting namespace access to additional users"
 
-    Registration grants SDX namespace scopes only to the caller who created
-    the runtime group's gateway. There is no Restish or other APS/SDX REST
+    Registration grants P2P namespace scopes only to the caller who created
+    the runtime group's gateway. There is no Restish or other APS/P2P REST
     operation for granting or repairing another user's scopes on an existing
     namespace. Additional users must be granted access through the API
     Services Portal's **Administration Access** page (GraphQL API), which
@@ -406,7 +406,7 @@ The `info` result includes `details.endpoint`. That address is inside the
 operator cluster and does not resolve from your workstation.
 
 Confirm the key set on the public JWKS URL for the environment. See
-[SDX Environments](../environments.md). The path is:
+[P2P Environments](../environments.md). The path is:
 
 ```text
 /keysets/sdx.edge.<runtime-group>.<environment>/.well-known/jwks.json
@@ -503,7 +503,7 @@ Follow these steps for an overlap rotation:
 
 1. Wait at least 300 seconds after publishing the new key.
    `trust-verify-signature` reloads a cached key set after a missing `kid`
-   only when that cache is older than `iss_key_grace_period`. In the SDX
+   only when that cache is older than `iss_key_grace_period`. In the P2P
    patterns that period is 300 seconds. Waiting before the edge restarts
    keeps a verifier that cached only the old key from rejecting the new
    `kid`.
@@ -513,7 +513,7 @@ Follow these steps for an overlap rotation:
    has succeeded and the wait above has elapsed.
 
 1. Ask the runtime group operator to confirm that the edge certificate is
-   the public certificate you published. Make a representative SDX connection
+   the public certificate you published. Make a representative P2P connection
    request and confirm that the peer accepts it. The `kid` in a signed
    `X-Edge-Token` is the new `kid` from `changes.added`.
 

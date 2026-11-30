@@ -1,4 +1,4 @@
-# SDX Releases
+# P2P Releases
 
 ## 2026
 

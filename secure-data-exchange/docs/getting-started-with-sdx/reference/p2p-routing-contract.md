@@ -1,5 +1,5 @@
 ---
-title: "SDX P2P Routing Contract"
+title: "P2P Routing Contract"
 ---
 
 ## At a glance
@@ -10,14 +10,14 @@ title: "SDX P2P Routing Contract"
 
 **Who is involved:** Consumer and provider technical leads, API developers and runtime group operators.
 
-Peer-to-peer SDX selects a connection on the consumer edge, rewrites a small
+Peer-to-peer P2P selects a connection on the consumer edge, rewrites a small
 set of headers, and selects the same connection again on the provider edge.
 This page records that behavior for `sdx-p2p-consumer.r1` and
 `sdx-p2p-provider.r1`.
 
 `X-Client-Id` and `X-Service-Id` are live route selectors. Which values a
 provider may trust is recorded in the
-[SDX Data Access Protocol](data-access-protocol.md#header-trust).
+[P2P Data Access Protocol](data-access-protocol.md#header-trust).
 Connection parameters stay in
 [Connection Resources](../setup-and-management/connection-resources.md).
 
@@ -63,10 +63,10 @@ The service id is in the path. The subsystem id is the header. Callers may
 omit `X-Service-Id`. The consumer edge sets it from the connection for the
 provider route.
 
-After that match, SDX removes caller-supplied `X-Client-Id`,
+After that match, P2P removes caller-supplied `X-Client-Id`,
 `X-SDX-Client-Subsystem-Id`, and `X-Service-Id`, then sets each one from the
-provisioned connection. SDX also replaces `Host` with the service runtime
-host. A wrong `X-Client-Id` selects a different connection or no route. SDX
+provisioned connection. P2P also replaces `Host` with the service runtime
+host. A wrong `X-Client-Id` selects a different connection or no route. P2P
 overwrites the other two headers from the connection that matched.
 
 With the default `stripPath` value, `false`, `/sdx/0/{serviceId}` is still on
@@ -76,7 +76,7 @@ prefix before the provider route, so the provider route does not match.
 ### Inter-edge request
 
 The consumer edge forwards the request to the service runtime `sdxEndpoint`.
-SDX adds `X-Edge-Token` when the connection includes the `sign` upgrade.
+P2P adds `X-Edge-Token` when the connection includes the `sign` upgrade.
 `SDX.R0.00` and `SDX.R1.00` defaults include that upgrade.
 
 ### Provider edge
@@ -109,7 +109,7 @@ integration client is not allowed for the selected subsystem.
 The provider `token` upgrade on `SDX.R1.00` sets `consumerMatch` to false. It
 checks the token issuer and audience. `SDX.R1.00` does not install
 `tokenExchange` on the provider edge. After exchange, the provider sees the
-SDX exchange client's token.
+P2P exchange client's token.
 
 `SDX.R0.00` defaults do not install `token`, `acl`, or `tokenExchange`. On
 those connections the consumer header match is the selection, unless those

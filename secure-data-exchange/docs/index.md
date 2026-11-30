@@ -158,7 +158,7 @@ provider's organization `hostedOrganizations`.
 PZGW is one public host, so the consumer subsystem is selected from the
 request. The [P2P routing contract](reference/p2p-routing-contract.md) records how a
 connection is selected today. Which headers a provider may trust are recorded
-in the [SDX Data Access Protocol](reference/data-access-protocol.md#header-trust).
+in the [P2P Data Access Protocol](reference/data-access-protocol.md#header-trust).
 
 ## Related services
 

@@ -20,7 +20,7 @@ The provider's Access Manager reviews the request in Member Console in the SDX C
 
 Approval alone does not mean the connection is ready to use. The consumer must also confirm that CSS has received the approved scopes and that the connection is active and provisioned before testing.
 
-Where configured, SDX exchanges the user token across privacy zones so the subject identifies the user in the target zone.
+Where configured, P2P exchanges the user token across privacy zones so the subject identifies the user in the target zone.
 
 ```mermaid
 flowchart TD
@@ -65,15 +65,15 @@ The following instructions cover consumer access requests, provider review and d
 1. Open the **Common SSO** link for your
    [environment](../environments.md) and sign in.
 1. Open the integration that will call the API. Use the
-   integration and environment linked to your SDX consumer subsystem.
-1. In that integration's SDX access-request flow, select the provider service and
+   integration and environment linked to your P2P consumer subsystem.
+1. In that integration's P2P access-request flow, select the provider service and
    the scopes your application needs. Review the service, target environment
    and requested scopes before submitting.
 1. Submit the request and retain its submission identifier and the consumer and
    service identifiers for follow-up with the provider's Access Manager.
 1. Wait for the provider's decision. A submitted request does not itself grant
    access. After approval, confirm the integration has received the approved
-   scopes and the SDX connection is provisioned before testing a service call.
+   scopes and the P2P connection is provisioned before testing a service call.
 
 ### Review a request in the SDX Catalogue (provider)
 
@@ -112,16 +112,16 @@ state and provisioner status before changing access.
 ### Confirm provisioning and call the service (consumer)
 
 1. Confirm the provider approved the intended service and scopes, CSS synchronized
-   those grants, and the SDX connection is active and provisioned on both
+   those grants, and the P2P connection is active and provisioned on both
    edges. Ask the technical lead or APS team to resolve provisioning errors
    before testing.
 1. Obtain a fresh user access token through your integration's supported CSS
    authentication flow for the intended environment and approved scopes. A
-   token used to manage SDX is separate from the token your application sends
+   token used to manage P2P is separate from the token your application sends
    to the API.
 1. Confirm the token meets the consumer endpoint's issuer/audience requirements.
    When token exchange is enabled, its original `aud` must include the
-   configured SDX exchange client ID and any target resource audiences. The
+   configured P2P exchange client ID and any target resource audiences. The
    exchange transfers scopes from the verified token; it does not grant
    additional access. Confirm target privacy-zone scope setup with APS/Common
    SSO before activation; see
@@ -181,17 +181,17 @@ and subsystem role with your administrator.
 !!! note "Associating an OAuth integration client with a connection"
     `requesterDetails.client.clientId` (used for
     `sdx-p2p-consumer-access.r1`/ACL and, when configured, `consumerMatch`) is
-    provisioner-managed. It cannot be written directly through the SDX
+    provisioner-managed. It cannot be written directly through the P2P
     management API — attempting a direct `upsert-connection` update of
     `requesterDetails` returns `HTTP 400`. Registering an `integrationClientId`
     on the consumer subsystem (see
-    [Register an SDX Subsystem](managing-subsystems.md)) is only the first
+    [Register an P2P Subsystem](managing-subsystems.md)) is only the first
     half of the relationship: the field is populated by calling the supported
-    `POST /v1/integrations/{clientId}/access-requests` operation on the SDX
+    `POST /v1/integrations/{clientId}/access-requests` operation on the P2P
     Partner Authorization Services API, which validates the requested scopes
     against the registered OAD and writes the requester metadata with trusted
     provisioner credentials. That API uses a separate base URL and bearer-token
-    audience from the main SDX API — consult the APS team for the current
+    audience from the main P2P API — consult the APS team for the current
     Restish/API configuration for it. Before enabling strict `consumerMatch`,
     verify that the connection contains the integration client and that the Kong
     consumer created by `sdx-p2p-consumer-access.r1` exists, since enabling
@@ -199,11 +199,11 @@ and subsystem role with your administrator.
 
 ### Troubleshooting token-exchange scopes and audiences
 
-#### Original token does not authorize the SDX exchange client
+#### Original token does not authorize the P2P exchange client
 
 When token exchange is enabled, the verified original token's `aud` claim must
 contain the consumer `tokenExchange.clientId`. If the value is missing, the
-claim is malformed, or it is not a string or array of strings, SDX returns HTTP
+claim is malformed, or it is not a string or array of strings, P2P returns HTTP
 400 without calling the authorization server:
 
 ```json
@@ -216,19 +216,19 @@ claim is malformed, or it is not a string or array of strings, SDX returns HTTP
 ```
 
 The `<request-id>` in the message matches the `X-Kong-Request-Id` response
-header and the diagnostic SDX Kong log entry. The public response does not
+header and the diagnostic P2P Kong log entry. The public response does not
 contain the original audiences, configured client ID, token, or authorization
 server details.
 
 The requesting client is responsible for requesting any audience required by the
-provider API or another downstream resource. SDX propagates those verified
-original audiences and removes exact duplicates. Retaining the SDX exchange
-client allows the provider to use the exchanged token for a subsequent SDX call.
-An original token containing only the SDX exchange client is valid when no
+provider API or another downstream resource. P2P propagates those verified
+original audiences and removes exact duplicates. Retaining the P2P exchange
+client allows the provider to use the exchanged token for a subsequent P2P call.
+An original token containing only the P2P exchange client is valid when no
 target resource requires another audience.
 
 The optional plugin setting `tokenExchange.audience` adds one configured
-audience to the exchange request. When present, SDX merges it with the verified
+audience to the exchange request. When present, P2P merges it with the verified
 original audiences and removes duplicates. This supports both connections that
 use a configured audience and connections whose target audiences are already
 present in the original token. Current provisioning policies may require or
@@ -254,11 +254,11 @@ This E4 response does not include a request ID. Kong logs
 `verified subject token has no string scope claim`, or
 `verified subject token has an empty scope claim`.
 
-#### SDX exchange client cannot request a scope or audience
+#### P2P exchange client cannot request a scope or audience
 
-The SDX token-exchange client must be permitted to request every scope and
+The P2P token-exchange client must be permitted to request every scope and
 audience sent in the exchange. If the authorization server rejects the exchange
-because a requested scope or audience is unavailable, SDX returns HTTP 500 with
+because a requested scope or audience is unavailable, P2P returns HTTP 500 with
 a generic response:
 
 ```json
@@ -271,7 +271,7 @@ a generic response:
 ```
 
 The `<request-id>` in the message matches the `X-Kong-Request-Id` response
-header. Provide that value to the SDX support team. SDX operators can use it to
+header. Provide that value to the P2P support team. P2P operators can use it to
 find the diagnostic entry in the Kong token-exchange plugin logs. That entry
 records the authorization server status and error code, requested scopes, and
 audiences.
@@ -280,7 +280,7 @@ The client response does not include the requested scopes, audience,
 authorization server response or error description, client assertion, or tokens.
 
 An explicit granted scope set that differs from the requested set is a warning,
-not an exchange failure. SDX continues with the successful exchanged token, and
+not an exchange failure. P2P continues with the successful exchanged token, and
 the provider's normal token validation and authorization rules apply.
 
 ### CLI alternative for connection cleanup
@@ -335,7 +335,7 @@ Then delete the connection using its unique identifier.
     }
     ```
 
-    If gateway configuration still exists on either side, SDX rejects the
+    If gateway configuration still exists on either side, P2P rejects the
     request. Remove the remaining gateway configuration and try again.
 
 ## Next steps

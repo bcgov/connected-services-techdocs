@@ -1,8 +1,8 @@
 ---
-title: "SDX Data Access Protocol"
+title: "P2P Data Access Protocol"
 ---
 
-# SDX Data Access Protocol
+# P2P Data Access Protocol
 
 ## At a glance
 
@@ -36,7 +36,7 @@ token before passing the response to the calling client.
 
 `X-Client-Id` selects the provisioned connection. The
 [P2P routing contract](p2p-routing-contract.md) records the
-route keys and the headers SDX replaces. Which values a provider may trust
+route keys and the headers P2P replaces. Which values a provider may trust
 is recorded below.
 
 The `Authorization` header MUST contain a token that is issued from an approved
@@ -47,44 +47,44 @@ allowed for the subsystem selected by `X-Client-Id`.
 ### Privacy zone token exchange audiences
 
 When privacy zone token exchange is enabled, the original token must include
-the configured SDX exchange client in `aud`. Keycloak uses that audience to
-authorize SDX to exchange a token issued to another client. The requesting
+the configured P2P exchange client in `aud`. Keycloak uses that audience to
+authorize P2P to exchange a token issued to another client. The requesting
 client is also responsible for requesting any audience required by the
 provider API or another downstream resource, using the mechanism supported by
-its authorization server. SDX preserves those audiences during exchange.
+its authorization server. P2P preserves those audiences during exchange.
 
-SDX constructs the exchange audience set as follows:
+P2P constructs the exchange audience set as follows:
 
 1. Read `aud` from the JWT already verified by `jwt-keycloak`.
 2. Accept either a string or an array and compare values exactly.
-3. Require and retain the SDX exchange client ID.
+3. Require and retain the P2P exchange client ID.
 4. Preserve the other original audiences.
 5. Merge `tokenExchange.audience` when an optional configured value is present.
 6. Remove exact duplicates and send each resulting value as a repeated RFC 8693
    `audience` parameter.
 
-The SDX exchange client is always requested. Other audiences are included when
+The P2P exchange client is always requested. Other audiences are included when
 the original client requested them because the provider API requires a
 resource audience or another downstream client needs the exchanged token as
-the subject of a permitted token exchange. Retaining the SDX exchange client
-allows the provider to use the exchanged token for a subsequent SDX call.
+the subject of a permitted token exchange. Retaining the P2P exchange client
+allows the provider to use the exchanged token for a subsequent P2P call.
 
-`tokenExchange.audience` is an optional plugin input. When configured, SDX
+`tokenExchange.audience` is an optional plugin input. When configured, P2P
 merges it with the verified original audiences and removes duplicates. This
 supports both connections that use a configured audience and connections whose
-target audiences are already present in the original token. Existing SDX
+target audiences are already present in the original token. Existing P2P
 provisioning policies may continue to require or populate the configured
 value.
 
 | Token exchange | Original token requirements | Exchanged token audiences |
 |---|---|---|
-| Enabled, no target resource audience | Includes the SDX exchange client | SDX exchange client only |
-| Enabled, target resource audience required | Includes the SDX exchange client and target audience | SDX exchange client and target audience |
-| Enabled, configured audience | Includes the SDX exchange client; configuration supplies one additional audience | SDX exchange client and configured audience |
+| Enabled, no target resource audience | Includes the P2P exchange client | P2P exchange client only |
+| Enabled, target resource audience required | Includes the P2P exchange client and target audience | P2P exchange client and target audience |
+| Enabled, configured audience | Includes the P2P exchange client; configuration supplies one additional audience | P2P exchange client and configured audience |
 | Disabled | Already includes the audience expected by the target resource | Original token is forwarded unchanged |
 
-If the original token does not authorize the SDX exchange client, SDX stops
-before calling Keycloak and returns a correlated HTTP 400 response. SDX does
+If the original token does not authorize the P2P exchange client, P2P stops
+before calling Keycloak and returns a correlated HTTP 400 response. P2P does
 not expose the audience values in that response.
 
 ### Privacy zone token exchange scopes
@@ -94,14 +94,14 @@ upgrade for token verification, the Client Edge Runtime reads the
 space-delimited `scope` claim from the verified incoming token, removes
 duplicate values, and sends those scopes in the token-exchange request. The
 `tokenExchange` upgrade alone does not imply that incoming-token verification
-or verified-subject scope transfer occurs. The configured SDX exchange client
+or verified-subject scope transfer occurs. The configured P2P exchange client
 must be permitted to request every required scope.
 
 APS-4931 transfers only the scopes already present in the verified subject
 token. APS-5006, which supplies the target privacy-zone scope, is a prerequisite
 for R1 activation.
 
-For a successful exchange, SDX handles the token endpoint's `scope` response
+For a successful exchange, P2P handles the token endpoint's `scope` response
 according to
 [RFC 8693 section 2.2.1](https://www.rfc-editor.org/rfc/rfc8693.html#section-2.2.1):
 
@@ -109,7 +109,7 @@ according to
 - an explicit matching set is accepted regardless of order; and
 - an explicit different set is logged as a warning, and the exchange continues.
 
-This comparison uses the token response metadata. SDX does not decode,
+This comparison uses the token response metadata. P2P does not decode,
 validate, or introspect the new access token as part of the exchange. The
 Service Edge Runtime and provider API remain responsible for validating and
 authorizing the exchanged token before serving the request.
@@ -194,19 +194,19 @@ Edge-to-Edge routing and trust headers are not included.
 
 ### Provider identity header rules
 
-SDX always sets `X-SDX-Client-Subsystem-Id` from the client subsystem on the
-provisioned connection. The `X-SDX` prefix identifies SDX as the source, and
-`Client-Subsystem-Id` states the value's catalogue meaning. SDX removes a value
+P2P always sets `X-SDX-Client-Subsystem-Id` from the client subsystem on the
+provisioned connection. The `X-SDX` prefix identifies P2P as the source, and
+`Client-Subsystem-Id` states the value's catalogue meaning. P2P removes a value
 supplied by the calling client before adding the authoritative value.
 
 `X-SDX-Original-AZP` records the `azp` claim from the verified token received
-before an SDX token exchange. The name identifies both the source claim and the
-fact that it predates the exchange. SDX replaces any caller-supplied value and
+before an P2P token exchange. The name identifies both the source claim and the
+fact that it predates the exchange. P2P replaces any caller-supplied value and
 omits this header on requests where it cannot obtain a usable `azp` from the
 verified subject token. The header contains one client identifier; it is not an
 exchange history.
 
-Provider APIs MUST use `X-SDX-Client-Subsystem-Id` for the SDX client subsystem
+Provider APIs MUST use `X-SDX-Client-Subsystem-Id` for the P2P client subsystem
 identity. They MUST NOT depend on `X-Client-Id` or `X-Service-Id`; those headers
 are reserved for internal Edge-to-Edge routing. How those internal headers
 select a connection is recorded in the
@@ -225,7 +225,7 @@ the client certificate CN with the client runtime `host`, not the runtime
 group `name`. When `clientRuntimeOverride` is set, the allow list uses that
 runtime's `host`. `SDX.R1.00` requires the provider `token` upgrade and does
 not require `mtlsAuth`, `mtlsAcl`, or `verify`. A provider can treat
-`X-SDX-Client-Subsystem-Id` as written by SDX when those inter-edge checks
+`X-SDX-Client-Subsystem-Id` as written by P2P when those inter-edge checks
 accepted the request.
 
 | Value | Supplied by | Replaced by | Who may trust it |
@@ -234,9 +234,9 @@ accepted the request.
 | Host | Calling application, as the consumer runtime host | The consumer edge sets `Host` to the service runtime host. The request goes to `sdxEndpoint`. | The provider edge, as its own runtime host. The host is not the client subsystem. |
 | `X-Client-Id` | Calling application. The consumer route requires the connection subsystem id. | The consumer edge removes the caller value and sets the provisioned subsystem id. | The edges, as an internal route selector. It is not part of the provider API contract. |
 | `X-Service-Id` | Calling application may send it. The consumer route selects the service from the path. | The consumer edge removes the caller value and sets the provisioned service id. | The provider edge, with `X-Client-Id`, as an internal route key. It is not part of the provider API contract. |
-| `X-SDX-Client-Subsystem-Id` | SDX, from the connection subsystem id. It is not a route key today. | The consumer edge removes a caller value, then sets the provisioned subsystem id. | The provider API. This is the client subsystem identity. |
-| `X-Edge-Token` | SDX, on the request from the consumer edge and on the response from the provider edge, when `sign` is enabled. | The sending edge replaces a caller-supplied value. | The receiving edge, after it verifies the signature. It is not part of the provider API contract. |
-| `Authorization` | Calling application, as the client identity JWT. | SDX replaces it when `tokenExchange` is enabled. The replacement token's `azp` is the SDX exchange client. Otherwise the original token is forwarded. | The consumer edge, before exchange, for the `azp` and subsystem checks. The provider API still validates the token it receives. It is not a route key. |
+| `X-SDX-Client-Subsystem-Id` | P2P, from the connection subsystem id. It is not a route key today. | The consumer edge removes a caller value, then sets the provisioned subsystem id. | The provider API. This is the client subsystem identity. |
+| `X-Edge-Token` | P2P, on the request from the consumer edge and on the response from the provider edge, when `sign` is enabled. | The sending edge replaces a caller-supplied value. | The receiving edge, after it verifies the signature. It is not part of the provider API contract. |
+| `Authorization` | Calling application, as the client identity JWT. | P2P replaces it when `tokenExchange` is enabled. The replacement token's `azp` is the P2P exchange client. Otherwise the original token is forwarded. | The consumer edge, before exchange, for the `azp` and subsystem checks. The provider API still validates the token it receives. It is not a route key. |
 
 `Content-Digest` and `Correlation-Id` are message fields. They do not select
 a route.

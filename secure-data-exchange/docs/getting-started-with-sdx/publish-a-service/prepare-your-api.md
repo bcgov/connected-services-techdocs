@@ -39,7 +39,7 @@ automated validation rules.
 | P2P emulator: [Request access](https://api.gov.bc.ca/devportal/api-directory/4443) · [Development app](https://sdx-p2p-emu-api-gov-bc-ca.dev.api.gov.bc.ca/) | Generate sample tokens and headers to use when testing your provider API. Development is ongoing, with additional functionality scheduled before the end of 2026 | During development and testing |
 
 The standard and ruleset are maintained separately from this onboarding
-guidance. Their current titles use SDX.
+guidance. Their current titles use SDX (i.e., SDX API Standard Ruleset) versus the updated P2P language.
 
 ### Apply the API standard
 

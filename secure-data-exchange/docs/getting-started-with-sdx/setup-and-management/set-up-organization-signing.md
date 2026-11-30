@@ -47,7 +47,7 @@ with permission between the involved systems using an authorized Runtime Group.
 
     If policy requires this to be enabled, then follow the steps to setup organization
     signing. The organization must register signing keys
-    with the Runtime Group that their systems are using to connect to SDX.
+    with the Runtime Group that their systems are using to connect to P2P.
 
 | Role | Function |
 |---|---|
@@ -129,7 +129,7 @@ certificate for the CA in `root.crt`.
 
 Use one of the root certificates from below depending on your environment.
 
-For details about environments, visit [SDX Environments](../environments.md).
+For details about environments, visit [P2P Environments](../environments.md).
 
 === "Playground"
 

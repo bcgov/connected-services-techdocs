@@ -203,12 +203,12 @@ The registered OAD for a service can be retrieved two ways:
 - organization-scoped, requiring `System.Manage`, via the
   `get-organization-service-spec` Restish operation.
 
-Neither operation returns the fully SDX-transformed publication artifact
+Neither operation returns the fully P2P-transformed publication artifact
 described by the SDX API Standard. The stored document is
 validation-enriched only — registration adds `x-csbc-api-standard` and
 `x-csbc-api-standard-ruleset` under `info`, recording the validation
 service's version and ruleset — but the `servers` section, OAuth endpoints,
-and provider `info.contact` are otherwise returned as uploaded, and no SDX
+and provider `info.contact` are otherwise returned as uploaded, and no P2P
 `externalDocs` is added. Do not assume the retrieved document's `servers` or
 OAuth URLs are environment-correct without further transformation.
 

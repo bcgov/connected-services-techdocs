@@ -25,7 +25,7 @@ The technical instructions cover creating and registering OPA and CEDAR policies
 
 ## Technical reference
 
-This page shows how to create OPA and CEDAR policies and use them for enforcement on SDX.
+This page shows how to create OPA and CEDAR policies and use them for enforcement on P2P.
 
 The steps described in this page are performed by the following roles:
 
