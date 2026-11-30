@@ -6,7 +6,7 @@ This guide explains how to get help with the P2P platform and outlines the avail
 
 ## Before Contacting Support
 
-Before submitting a support request, review the P2P onboarding documentation and confirm you've completed the required organization registration and configuration steps. Many common onboarding questions are addressed in the [P2P technical documentation](getting-started-with-sdx/setup-and-management/organization-onboarding-overview.md).
+Before submitting a support request, review the P2P onboarding documentation and confirm you've completed the required organization registration and configuration steps. Many common onboarding questions are addressed in the [P2P technical documentation](getting-started-with-p2p/setup-and-management/organization-onboarding-overview.md).
 
 ## Support Channels
 

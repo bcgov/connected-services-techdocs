@@ -97,7 +97,7 @@ With the async service published, clients can request access to the AsyncAPI ser
 
 All the same security controls that are in place for OpenAPIs, are also available for AsyncAPIs.
 
-The how to guide for making connections is at [Connecting a Service](../getting-started-with-sdx/setup-and-management/connecting-a-service.md).
+The how to guide for making connections is at [Connecting a Service](../getting-started-with-p2p/setup-and-management/connecting-a-service.md).
 
 ### Configure a webhook
 

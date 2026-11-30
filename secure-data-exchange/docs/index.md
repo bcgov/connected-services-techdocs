@@ -166,5 +166,5 @@ in the [P2P Data Access Protocol](reference/data-access-protocol.md#header-trust
 
 ## Choose your path
 
-- [Publish a service](getting-started-with-sdx/publish-a-service/overview.md): Follow the provider path.
-- [Consume a service](getting-started-with-sdx/consume-a-service/overview.md): Follow the consumer path.
+- [Publish a service](getting-started-with-p2p/publish-a-service/overview.md): Follow the provider path.
+- [Consume a service](getting-started-with-p2p/consume-a-service/overview.md): Follow the consumer path.
