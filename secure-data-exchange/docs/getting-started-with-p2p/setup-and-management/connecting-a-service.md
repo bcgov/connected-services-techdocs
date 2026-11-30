@@ -138,7 +138,7 @@ state and provisioner status before changing access.
 
    Use the service's documented method and operation path. The token's
    authorized client must be allowed for the selected consumer subsystem. See
-   the [Connection Resources](connection-resources.md).
+   [Connection resources](connection-resources.md).
 
 1. Verify an actual service operation with the provider, including approved scopes
    and target-zone identity when exchange applies. `/hello` tests the provider

@@ -97,7 +97,7 @@ With the async service published, clients can request access to the AsyncAPI ser
 
 All the same security controls that are in place for OpenAPIs, are also available for AsyncAPIs.
 
-The how to guide for making connections is at [Connecting a Service](../getting-started-with-p2p/setup-and-management/connecting-a-service.md).
+The how to guide for making connections is at [Connecting a service](../getting-started-with-p2p/setup-and-management/connecting-a-service.md).
 
 ### Configure a webhook
 
@@ -136,7 +136,7 @@ The RS published an AsyncAPI spec to state all the events it will publish.
 The RS will use its local runtime group publisher endpoint to send a message.
 
 The client authentication will use the same approach described in the
-[P2P Data Access Protocol](data-access-protocol.md) document.
+[P2P Data Access Protocol](../getting-started-with-p2p/reference/data-access-protocol.md) document.
 
 ```sh
 curl -v -H "Host:internal.share0.servers.sdx" \

@@ -6,7 +6,9 @@ This guide explains how to get help with the P2P platform and outlines the avail
 
 ## Before Contacting Support
 
-Before submitting a support request, review the P2P onboarding documentation and confirm you've completed the required organization registration and configuration steps. Many common onboarding questions are addressed in the [P2P technical documentation](getting-started-with-p2p/setup-and-management/organization-onboarding-overview.md).
+The [P2P technical documentation](index.md) includes guidance on onboarding, setup and management, publishing and consuming services, environments, and technical details. Review the topic that best matches your question and try the relevant steps.
+
+If you're working through onboarding or setup, check that you've completed the required organization registration and configuration steps. If the documentation doesn't answer your question, contact support using the options below.
 
 ## Support Channels
 

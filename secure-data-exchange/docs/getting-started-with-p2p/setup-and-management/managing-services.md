@@ -221,7 +221,7 @@ registered service; only the OAD retrieval operations above are available.
 
 ### Verification testing
 
-Perform the steps found in the [Connecting a Service](connecting-a-service.md)
+Perform the steps found in the [Connecting a service](connecting-a-service.md)
 documentation.
 
 ### Service management

@@ -136,7 +136,7 @@ P2P clients.
 Edge Servers sit in an organization's DMZ, where they are able to communicate
 with other Edge Servers in a secure and auditable way.
 
-For information about environments, visit [Environments](setup-and-management/environments.md).
+For information about environments, visit [Environments](getting-started-with-p2p/environments.md).
 
 ### The public consumer host (PZGW)
 
@@ -156,9 +156,9 @@ runtime group), and that runtime — not PZGW — must appear in the
 provider's organization `hostedOrganizations`.
 
 PZGW is one public host, so the consumer subsystem is selected from the
-request. The [P2P routing contract](reference/p2p-routing-contract.md) records how a
+request. The [P2P routing contract](getting-started-with-p2p/reference/p2p-routing-contract.md) records how a
 connection is selected today. Which headers a provider may trust are recorded
-in the [P2P Data Access Protocol](reference/data-access-protocol.md#header-trust).
+in the [P2P Data Access Protocol](getting-started-with-p2p/reference/data-access-protocol.md#header-trust).
 
 ## Related services
 
