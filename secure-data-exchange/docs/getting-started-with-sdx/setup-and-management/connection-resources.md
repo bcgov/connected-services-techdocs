@@ -45,7 +45,7 @@ they should be configured. This page describes all the parameters that are avail
     `clientResources.gatewayPatterns` (consumer side) and
     `serviceResources.gatewayPatterns` (provider side) on a connection via
     `upsert-connection`, as shown in
-    [the R0 guide](/docs/default/component/aps-infra-platform-docs/how-to/sdx-connections-r0-policy/#open-a-connection).
+    [the R0 guide](sdx-connections-r0-policy.md#open-a-connection).
     For R1 configuration requirements, see
     [SDX.R1.00 Policy](#sdxr100-policy).
     The provisioner
@@ -169,7 +169,7 @@ they should be configured. This page describes all the parameters that are avail
 The `SDX.R0.00` policy provides full flexibility on configuring the connections between client
 and service. It is used in non-production environments for troubleshooting or testing new features.
 
-Go to [Connecting a Service - SDX.R0 policy](/docs/default/component/aps-infra-platform-docs/how-to/sdx-connections-r0-policy/) for further details.
+Go to [Connecting a Service - SDX.R0 policy](sdx-connections-r0-policy.md) for further details.
 
 ### SDX.R1.00 Policy
 

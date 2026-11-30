@@ -58,7 +58,7 @@ Use cases:
 
 #### OpenAPI Specification
 
-An OpenAPI specification must be created following the [SDX API standard](https://developer.gov.bc.ca/docs/default/component/sdx-api-standards-techdocs).
+An OpenAPI specification must be created following the [SDX API standard](/docs/default/component/sdx-api-standards-techdocs).
 
 #### Resource Scopes
 
