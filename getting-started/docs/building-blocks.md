@@ -34,7 +34,7 @@ EFVs reduce manual verification and help standardize eligibility checks across p
 
 It ensures that data sharing is secure, policy-aligned, and auditable. Teams don't need to build a custom integration for each connection.
 
-[Learn more about P2P](secure-data-exchange.md).
+[Learn more about P2P](peer-to-peer.md).
 
 ## API Services Portal
 

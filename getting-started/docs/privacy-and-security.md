@@ -22,7 +22,7 @@ When data exchange crosses privacy zones between organizations or involves priva
 
 These controls ensure that only authorized, policy-compliant requests are fulfilled.
 
-For technical details on how P2P implements these controls, including request verification and Edge Server architecture, see [Peer-to-Peer (P2P)](secure-data-exchange.md).
+For technical details on how P2P implements these controls, including request verification and Edge Server architecture, see [Peer-to-Peer (P2P)](peer-to-peer.md).
 
 ## Data ownership and control
 
