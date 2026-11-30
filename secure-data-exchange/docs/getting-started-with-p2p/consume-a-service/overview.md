@@ -28,7 +28,7 @@ You can submit your CSS access request before that setup is complete.
 If P2P organization setup is required, your request is held while a P2P
 operator guides your organization through onboarding.
 
-Review [P2P roles and responsibilities](../sdx-roles-and-responsibilities.md)
+Review [P2P roles and responsibilities](../p2p-roles-and-responsibilities.md)
 to understand who needs to be involved.
 
 !!! note "Service naming in CSS"

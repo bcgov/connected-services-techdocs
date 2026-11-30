@@ -7,7 +7,7 @@ edit_uri: edit/main/secure-data-exchange/docs/
 nav:
   - Introduction: index.md
   - Getting started with P2P:
-      - P2P roles and responsibilities: getting-started-with-p2p/sdx-roles-and-responsibilities.md
+      - P2P roles and responsibilities: getting-started-with-p2p/p2p-roles-and-responsibilities.md
       - Environments: getting-started-with-p2p/environments.md
       - Publish a service:
           - Overview: getting-started-with-p2p/publish-a-service/overview.md

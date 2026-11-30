@@ -52,7 +52,7 @@ After linking the subsystem to the CSS integration, the System Admin confirms
 completion through the onboarding Jira Service Management (JSM) ticket.
 The P2P operator can then resume the held access request.
 
-Review [P2P roles and responsibilities](../sdx-roles-and-responsibilities.md)
+Review [P2P roles and responsibilities](../p2p-roles-and-responsibilities.md)
 for the roles involved and [Environments](../environments.md) when planning setup.
 
 ## Technical reference

@@ -23,7 +23,7 @@ The API Program Services (APS) team guides initial onboarding. Team members
 acting as P2P operators perform the organization setup and help your team
 identify its next steps.
 
-Review [P2P roles and responsibilities](../sdx-roles-and-responsibilities.md)
+Review [P2P roles and responsibilities](../p2p-roles-and-responsibilities.md)
 to understand who needs to be involved.
 
 ## Activities and guidance

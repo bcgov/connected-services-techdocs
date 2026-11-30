@@ -73,7 +73,7 @@ The operator updates the JSM ticket with completed activities and next steps.
 People new to the support environment may receive an email asking them to
 set up an account.
 
-Review [P2P roles and responsibilities](../sdx-roles-and-responsibilities.md)
+Review [P2P roles and responsibilities](../p2p-roles-and-responsibilities.md)
 to understand each role. Review the [environments](../environments.md)
 when planning your setup.
 
