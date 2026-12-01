@@ -23,13 +23,10 @@ nav:
           - Managing services: getting-started-with-p2p/setup-and-management/managing-services.md
           - Connecting a service: getting-started-with-p2p/setup-and-management/connecting-a-service.md
           - Connection resources: getting-started-with-p2p/setup-and-management/connection-resources.md
-  - Experimental features – LAB only:
-      - Event management: experimental-features/sdx-ape-event-mgmt.md
-      - Policy management: experimental-features/sdx-ape-policy-mgmt.md
   - Reference:
       - P2P routing contract: getting-started-with-p2p/reference/p2p-routing-contract.md
       - Data access protocol: getting-started-with-p2p/reference/data-access-protocol.md
-  - P2P releases:
+  - Releases:
       - Overview: releases/index.md
       - SDX M2 release: releases/2026-nov.md
       - SDX M1 release: releases/2026-sep.md
