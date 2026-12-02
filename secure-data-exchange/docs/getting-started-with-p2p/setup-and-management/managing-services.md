@@ -52,7 +52,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/docs/default/component/aps-infra-platform-docs/reference/restish-cli/)
+- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
 
 ### Building a service API
 
@@ -78,12 +78,6 @@ The `namespace` will be organization-based - refer to the [BC Gov Org Structure]
 
 #### P2P Emulator
 
-!!! note "Placeholder — provider testing guidance"
-
-    This section introduces the development emulator. A complete provider
-    walkthrough and environment-specific trust configuration will be added
-    after validation with the APS team.
-
 The P2P Emulator generates signed subject tokens, P2P Edge Runtime tokens and
 request headers to help test a provider API with sample identities and resource
 scopes. It returns the tokens and headers; it does not call your API for you.
@@ -105,6 +99,8 @@ Use synthetic identities and test data. Confirm the emulator's subject-token
 and Edge Runtime signing-key trust with your operator before testing; emulator
 results do not establish that a live P2P connection is approved or provisioned.
 
+For details about the API and using within your test harness, refer to the [P2P Emulator Guide](/getting-started-with-p2p/reference/p2p-emulator-guide/).
+
 ### Register a service
 
 Once the development and testing phase is complete and your service is built and ready
@@ -121,13 +117,13 @@ For details about valid `environment` values, visit [Environment labels](../envi
     Help information about the operation:
 
     ```sh
-    restish sdx upsert-oas-service
+    restish p2p upsert-oas-service
     ```
 
     Example:
 
     ```sh
-    restish sdx upsert-oas-service \
+    restish p2p upsert-oas-service \
       my-org \
       --subsystem MY-NEW-SUBSYSTEM \
       --environment bct \
@@ -181,13 +177,13 @@ Both cases currently surface as the same `503`. If you hit this error:
     List all subsystems:
 
     ```sh
-    restish sdx subsystems-list
+    restish p2p subsystems-list
     ```
 
     List only name and title of APIs:
 
     ```sh
-    restish sdx list-service-catalog | jq '.[] | .name+": "+.title'
+    restish p2p list-service-catalog | jq '.[] | .name+": "+.title'
     ```
 
 #### Retrieve a service's OpenAPI Description (OAD)
@@ -235,13 +231,13 @@ A service can be deleted when there are no active connection requests for it.
     Help information about the operation:
 
     ```sh
-    restish sdx delete-organization-oas-service
+    restish p2p delete-organization-oas-service
     ```
 
     Example:
 
     ```sh
-    restish sdx delete-organization-oas-service \
+    restish p2p delete-organization-oas-service \
       my-org SERVICE-NAME
     ```
 

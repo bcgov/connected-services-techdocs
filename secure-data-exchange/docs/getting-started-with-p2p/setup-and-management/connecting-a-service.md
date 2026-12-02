@@ -290,7 +290,7 @@ the provider's normal token validation and authorization rules apply.
 To delete a connection request, first make the connection inactive:
 
 ```sh
-restish sdx upsert-connection \
+restish p2p upsert-connection \
   my-org \
   clientId: MIN.MYORG.MY-NEW-SUBSYSTEM, \
   serviceId: LAB.MIN.MYORG.EFV-ICBC.v0, \
@@ -304,13 +304,13 @@ Then delete the connection using its unique identifier.
     Help information about the operation:
 
     ```sh linenums="0"
-    restish sdx delete-connection
+    restish p2p delete-connection
     ```
 
     Example call:
 
     ```sh
-    restish sdx delete-connection \
+    restish p2p delete-connection \
       ministry-of-citz 2010
     ```
 

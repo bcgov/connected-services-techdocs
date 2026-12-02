@@ -31,10 +31,6 @@ operator guides your organization through onboarding.
 Review [P2P roles and responsibilities](../p2p-roles-and-responsibilities.md)
 to understand who needs to be involved.
 
-!!! note "Service naming in CSS"
-    CSS uses **SDX** in its interface. In this guidance, SDX and P2P refer
-    to the same service.
-
 ## Activities and guidance
 
 Use this table to understand the main activities and find the related guidance.

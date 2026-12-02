@@ -24,8 +24,10 @@ nav:
           - Connecting a service: getting-started-with-p2p/setup-and-management/connecting-a-service.md
           - Connection resources: getting-started-with-p2p/setup-and-management/connection-resources.md
   - Reference:
+      - P2P data access protocol: getting-started-with-p2p/reference/data-access-protocol.md
+      - P2P emulator guide: getting-started-with-p2p/reference/p2p-emulator-guide.md
       - P2P routing contract: getting-started-with-p2p/reference/p2p-routing-contract.md
-      - Data access protocol: getting-started-with-p2p/reference/data-access-protocol.md
+      - Restish CLI: getting-started-with-p2p/reference/restish-cli.md
   - Releases:
       - Overview: releases/index.md
       - SDX M2 release: releases/2026-nov.md

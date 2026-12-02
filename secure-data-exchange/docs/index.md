@@ -5,6 +5,7 @@ title: Peer-to-Peer (P2P)
 # Peer-to-Peer (P2P)
 
 !!! note "The service name is changing"
+
     Secure Data Exchange (SDX) is becoming Peer-to-Peer (P2P). Both names
     refer to the same service. You may still see SDX in interfaces,
     documentation and integrations while the name change progresses across
@@ -20,7 +21,7 @@ title: Peer-to-Peer (P2P)
 
 ## What is P2P?
 
-*Peer-to-Peer* (P2P) enables organizations to share information when additional
+_Peer-to-Peer_ (P2P) enables organizations to share information when additional
 security, governance, and privacy controls are required. When one organization
 needs to send information to another, like a government ministry sharing data
 with a delivery partner, P2P handles the security in the background. It makes
@@ -39,10 +40,10 @@ protections work automatically to keep that information safe along the way.
 
 P2P automatically:
 
-- Protects the data while it's moving, so it can't be read if someone intercepts it (*encryption in transit*)
-- Checks that only approved, verified systems are sending or receiving the data (*authentication*)
-- Confirms the data arrives exactly as it was sent, with nothing changed along the way (*data integrity verification*)
-- Keeps the connection between organizations protected for the entire exchange (*secure communications*)
+- Protects the data while it's moving, so it can't be read if someone intercepts it (_encryption in transit_)
+- Checks that only approved, verified systems are sending or receiving the data (_authentication_)
+- Confirms the data arrives exactly as it was sent, with nothing changed along the way (_data integrity verification_)
+- Keeps the connection between organizations protected for the entire exchange (_secure communications_)
 
 **Example:** A ministry program needs to send a citizen's income information
 to a partner organization. Before the data leaves, P2P encrypts it so it can't
@@ -112,9 +113,9 @@ connect its systems to the P2P platform and to the other organization involved
 in an exchange. P2P also uses shared trust services to support secure,
 traceable exchanges.
 
-![P2P Architecture](artifacts/SDX.svg)
+![P2P Architecture](artifacts/P2P-arch.svg)
 
-*Figure 1. High-level view of P2P*
+_Figure 1. High-level view of P2P_
 
 The Edge Server is a forward proxy for the service consumer (IS client) and
 a reverse proxy for the service provider (IS service). Each proxy interaction

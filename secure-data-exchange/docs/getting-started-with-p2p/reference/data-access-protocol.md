@@ -1,8 +1,8 @@
 ---
-title: "P2P Data Access Protocol"
+title: "P2P data access protocol"
 ---
 
-# P2P Data Access Protocol
+# P2P data access protocol
 
 ## At a glance
 

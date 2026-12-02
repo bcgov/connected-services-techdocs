@@ -1,6 +1,8 @@
 ---
-title: "P2P Routing Contract"
+title: P2P routing contract
 ---
+
+# P2P routing contract
 
 ## At a glance
 

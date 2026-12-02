@@ -78,7 +78,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/docs/default/component/aps-infra-platform-docs/reference/restish-cli/)
+- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
 
 ### Register a subsystem
 
@@ -87,13 +87,13 @@ Use cases:
     Help information about the operation:
 
     ```sh
-    restish sdx upsert-subsystem
+    restish p2p upsert-subsystem
     ```
 
     Example call:
 
     ```sh
-    restish sdx upsert-subsystem \
+    restish p2p upsert-subsystem \
       my-org \
       name: MY-NEW-SUBSYSTEM
     ```
@@ -120,13 +120,13 @@ policies for connecting to other systems on P2P.
     Help information about the operation to list available runtimes:
 
     ```sh
-    restish sdx list-runtime-groups
+    restish p2p list-runtime-groups
     ```
 
     Example:
 
     ```sh
-    restish sdx list-runtime-groups \
+    restish p2p list-runtime-groups \
       my-org \
       --filter available
     ```
@@ -134,13 +134,13 @@ policies for connecting to other systems on P2P.
     Help information about the operation to assign a runtime group:
 
     ```sh
-    restish sdx register-subsystem-gateway
+    restish p2p register-subsystem-gateway
     ```
 
     Example:
 
     ```sh
-    restish sdx register-subsystem-gateway \
+    restish p2p register-subsystem-gateway \
       my-org MY-NEW-SUBSYSTEM \
       runtimeGroupName: newrg
     ```
@@ -237,20 +237,20 @@ The supported roles are:
     Help information about the operation to get current access:
 
     ```sh
-    restish sdx get-subsystem-access
+    restish p2p get-subsystem-access
     ```
 
     Example:
 
     ```sh
-    restish sdx get-subsystem-access \
+    restish p2p get-subsystem-access \
       my-org SUBSYSTEM-NAME
     ```
 
     Help information about the operation to update access:
 
     ```sh
-    restish sdx put-subsystem-access
+    restish p2p put-subsystem-access
     ```
 
     Example - grants Janis all three roles and Mark `access-manager` only
@@ -270,13 +270,13 @@ The supported roles are:
         }
       ]
     }
-    ' | restish sdx put-subsystem-access my-org SUBSYSTEM-NAME
+    ' | restish p2p put-subsystem-access my-org SUBSYSTEM-NAME
     ```
 
     Confirm the change:
 
     ```sh
-    restish sdx get-subsystem-access \
+    restish p2p get-subsystem-access \
       my-org SUBSYSTEM-NAME
     ```
 
@@ -285,16 +285,16 @@ The supported roles are:
 
 #### Service Provider Privacy Zone
 
-If the subsystem is going to be a Resource Server (RS) providing a service,
-the subsystem MUST set its privacy zone defined in the Authorization Party (AP)
-and be reviewed by the AP Owner before it can be connected to clients.
+If the subsystem is going to be a system providing a service,
+the subsystem MUST set its privacy zone and be reviewed by the
+identity domain owner before it can be connected to clients.
 
 For a non-exhaustive list, see [privacy zones](https://id.gov.bc.ca/oauth2/privacy-zones).
 
 === "Restish CLI"
 
     ```sh
-    restish sdx upsert-subsystem \
+    restish p2p upsert-subsystem \
       my-org \
       name: MY-NEW-SUBSYSTEM, \
       privacyZone: "urn:ca:bc:gov:buseco:prod"
@@ -302,16 +302,15 @@ For a non-exhaustive list, see [privacy zones](https://id.gov.bc.ca/oauth2/priva
 
 #### Service Client Integration
 
-If the subsystem is going to be a Relying Party, the subsystem MUST set the
-Authorization Party (AP) Integration ID to identify which access requests
-this subsystem will accept from the AP.
+If the subsystem is going to be a client consuming a service, the subsystem MUST set the
+CSS Integration ID to identify which access requests this subsystem will accept from CSS.
 
 === "Restish CLI"
 
     Example setting the integration ID to `22308`.
 
     ```sh
-    restish sdx upsert-subsystem \
+    restish p2p upsert-subsystem \
       my-org \
       name: MY-NEW-SUBSYSTEM, \
       'integrations: [{integrationClientId:"22308"}]'
@@ -329,13 +328,13 @@ If deletion succeeds, related OAS services are deleted with the subsystem.
     Help information about the operation:
 
     ```sh
-    restish sdx delete-subsystem
+    restish p2p delete-subsystem
     ```
 
     Example:
 
     ```sh
-    restish sdx delete-subsystem \
+    restish p2p delete-subsystem \
       my-org SUBSYSTEM-NAME
     ```
 

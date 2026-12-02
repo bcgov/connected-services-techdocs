@@ -15,8 +15,8 @@ change the connection's `SDX.R0.00` authorization policy.
 
 ## Prerequisites
 
-- [Install Restish CLI](/reference/restish-cli.md) and use the Playground
-  configuration from [SDX environments](/reference/sdx/environments.md).
+- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
+- Use the Playground configuration from [SDX environments](/reference/sdx/environments.md).
 - Complete [organization onboarding](/how-to/sdx-org-onboarding.md) and
   [subsystem registration](/how-to/sdx-subsystems.md).
 - Identify the provider's registered service `name` (the connection `serviceId`)
@@ -30,13 +30,13 @@ change the connection's `SDX.R0.00` authorization policy.
 Help information about the operation:
 
 ```sh linenums="0"
-restish sdx upsert-connection
+restish p2p upsert-connection
 ```
 
 Example call:
 
 ```sh
-restish sdx upsert-connection \
+restish p2p upsert-connection \
   my-org \
   clientId: MIN.MYORG.MY-NEW-SUBSYSTEM, \
   serviceId: LAB.MIN.MYORG.EFV-ICBC.v0, \
@@ -62,13 +62,13 @@ restish sdx upsert-connection \
 Help information about the operation:
 
 ```sh linenums="0"
-restish sdx list-connections
+restish p2p list-connections
 ```
 
 Example call:
 
 ```sh
-restish sdx list-connections \
+restish p2p list-connections \
   my-org
 ```
 
@@ -77,13 +77,13 @@ restish sdx list-connections \
 Help information about the operation:
 
 ```sh linenums="0"
-restish sdx update-connection-approval
+restish p2p update-connection-approval
 ```
 
 Example call:
 
 ```sh
-restish sdx update-connection-approval \
+restish p2p update-connection-approval \
   my-org \
   clientId: MIN.MYORG.MY-NEW-SUBSYSTEM, \
   serviceId: LAB.MIN.MYORG.EFV-ICBC.v0, \
@@ -100,7 +100,7 @@ resources on both sides to open a channel between the two systems.
 Help information about the operation:
 
 ```sh linenums="0"
-restish sdx upsert-connection
+restish p2p upsert-connection
 ```
 
 Prepare a pattern input file (`client-input.json`) for the Consumer:
@@ -121,7 +121,7 @@ Prepare a pattern input file (`client-input.json`) for the Consumer:
 Example call:
 
 ```sh
-restish sdx upsert-connection \
+restish p2p upsert-connection \
   my-org \
   clientId: MIN.MYORG.MY-NEW-SUBSYSTEM, \
   serviceId: LAB.MIN.MYORG.EFV-ICBC.v0, \
@@ -137,7 +137,7 @@ For details on configuring the `sdx-p2p-consumer.r1` pattern, go to
 Help information about the operation:
 
 ```sh linenums="0"
-restish sdx upsert-connection
+restish p2p upsert-connection
 ```
 
 Prepare a pattern input file (`service-input.json`) for the Provider:
@@ -159,7 +159,7 @@ Prepare a pattern input file (`service-input.json`) for the Provider:
 Example call:
 
 ```sh
-restish sdx upsert-connection \
+restish p2p upsert-connection \
   my-org \
   clientId: MIN.MYORG.MY-NEW-SUBSYSTEM, \
   serviceId: LAB.MIN.MYORG.EFV-ICBC.v0, \
@@ -201,7 +201,7 @@ selection and header handling.
 To delete a connection request, first make the connection inactive:
 
 ```sh
-restish sdx upsert-connection \
+restish p2p upsert-connection \
   my-org \
   clientId: MIN.MYORG.MY-NEW-SUBSYSTEM, \
   serviceId: LAB.MIN.MYORG.EFV-ICBC.v0, \
@@ -215,13 +215,13 @@ Then delete the connection using its unique identifier.
     Help information about the operation:
 
     ```sh linenums="0"
-    restish sdx delete-connection
+    restish p2p delete-connection
     ```
 
     Example call:
 
     ```sh
-    restish sdx delete-connection \
+    restish p2p delete-connection \
       ministry-of-citz 2010
     ```
 

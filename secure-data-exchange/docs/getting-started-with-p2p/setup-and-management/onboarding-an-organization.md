@@ -232,7 +232,7 @@ Retrieve the list of organizations available in the SDX Catalogue.
 === "Restish CLI"
 
     ```sh
-    restish sdx organization-list
+    restish p2p organization-list
     ```
 
 === "Reference"
@@ -264,19 +264,19 @@ role membership.
     Help information about the operation:
 
     ```sh
-    restish sdx organization-get
+    restish p2p organization-get
     ```
 
     Example call:
 
     ```sh
-    restish sdx organization-get my-org
+    restish p2p organization-get my-org
     ```
 
     Include role membership:
 
     ```sh
-    restish sdx organization-get my-org --include-access
+    restish p2p organization-get my-org --include-access
     ```
 
 <!-- prettier-ignore -->
@@ -299,13 +299,13 @@ the public keys are managed.
     Help information about the operation to assign a runtime group:
 
     ```sh
-    restish sdx register-organization-gateway
+    restish p2p register-organization-gateway
     ```
 
     Example:
 
     ```sh
-    restish sdx register-organization-gateway \
+    restish p2p register-organization-gateway \
       my-org
     ```
 

@@ -82,6 +82,7 @@ The steps described in this page are performed by the following roles:
 | Runtime group operator | Deploy the edge, prepare a replacement certificate, and restart the edge |
 
 !!! note "Community Hosted"
+
     If you are going to use one of the `community-hosted` runtime groups, please
     reach out to the APS team, and skip this how-to guide.
 
@@ -99,7 +100,7 @@ Use cases for `client-hosted`:
 
 ### Prerequisites
 
-- [Install Restish CLI](/docs/default/component/aps-infra-platform-docs/reference/restish-cli/)
+- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
 
 ### Establish a new runtime group
 
@@ -111,13 +112,13 @@ will be used to route traffic to this runtime group.
     Help information about the operation to list available runtimes:
 
     ```sh
-    restish sdx create-runtime-group
+    restish p2p create-runtime-group
     ```
 
     Example:
 
     ```sh
-    restish sdx create-runtime-group \
+    restish p2p create-runtime-group \
       my-org \
       'name: newrg, environment: lab, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
     ```
@@ -171,13 +172,13 @@ default routing policies for this runtime group.
     Help information about the operation to assign a runtime group:
 
     ```sh
-    restish sdx register-runtime-group-gateway
+    restish p2p register-runtime-group-gateway
     ```
 
     Example:
 
     ```sh
-    restish sdx register-runtime-group-gateway \
+    restish p2p register-runtime-group-gateway \
       my-org newrg
     ```
 
@@ -223,13 +224,13 @@ This is performed by a System Admin to request a new cert signing token.
     Help information about the operation:
 
     ```sh
-    restish sdx generate-one-time-use-token
+    restish p2p generate-one-time-use-token
     ```
 
     Example call:
 
     ```sh
-    restish sdx generate-one-time-use-token \
+    restish p2p generate-one-time-use-token \
       my-org newrg lab
     ```
 
@@ -271,13 +272,13 @@ Actions available:
     Help information about the operation to generate and apply Gateway configuration:
 
     ```sh
-    restish sdx provision-config-from-pattern
+    restish p2p provision-config-from-pattern
     ```
 
     Example:
 
     ```sh
-    restish sdx provision-config-from-pattern \
+    restish p2p provision-config-from-pattern \
       my-org sdx-runtime-group.r1 \
       --action apply \
       'parameters:{ runtimeGroupName: newrg, environment: lab }'
@@ -349,13 +350,13 @@ The new public key is appended to the key set, and the key id (`kid`) is `{urn}:
     Help information about the operation:
 
     ```sh
-    restish sdx provision-config-from-pattern
+    restish p2p provision-config-from-pattern
     ```
 
     Example call:
 
     ```sh
-    restish sdx provision-config-from-pattern \
+    restish p2p provision-config-from-pattern \
       my-org sdx-keys.r1 \
       --action apply \
       'parameters:{
@@ -481,7 +482,7 @@ Follow these steps for an overlap rotation:
 1. Publish the new public certificate while retaining the existing keys:
 
    ```sh
-   restish sdx provision-config-from-pattern \
+   restish p2p provision-config-from-pattern \
      my-org sdx-keys.r1 \
      --action apply \
      'parameters:{
@@ -522,7 +523,7 @@ Follow these steps for an overlap rotation:
    `kid` from `changes.added` (`8875a149` in the example above):
 
    ```sh
-   restish sdx provision-config-from-pattern \
+   restish p2p provision-config-from-pattern \
      my-org sdx-keys.r1 \
      --action apply \
      'parameters:{

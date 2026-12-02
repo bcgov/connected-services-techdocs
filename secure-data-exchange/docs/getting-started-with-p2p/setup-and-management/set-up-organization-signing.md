@@ -61,7 +61,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/docs/default/component/aps-infra-platform-docs/reference/restish-cli/)
+- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
 
 ### Request a new signing key CSR
 
@@ -70,13 +70,13 @@ Use cases:
     Help information about the operation:
 
     ```sh
-    restish sdx create-new-key
+    restish p2p create-new-key
     ```
 
     Example call:
 
     ```sh
-    restish sdx create-new-key \
+    restish p2p create-new-key \
       my-org \
       environment: lab, runtimeGroupName: newrg
     ```
@@ -203,13 +203,13 @@ public key details with the new certificate in the JWKS registry.
     Help information about the operation:
 
     ```sh
-    restish sdx provision-config-from-pattern
+    restish p2p provision-config-from-pattern
     ```
 
     Example call:
 
     ```sh
-    restish sdx provision-config-from-pattern \
+    restish p2p provision-config-from-pattern \
       my-org sdx-keys.r1 \
       --action apply \
       'parameters:{ environment: lab, certificatePem[0]: @new.crt, caCerts: @root.crt }'

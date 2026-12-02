@@ -44,7 +44,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/docs/default/component/aps-infra-platform-docs/reference/restish-cli/)
+- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
 
 ### Register an async service
 
@@ -53,13 +53,13 @@ Use cases:
     Help information about the operation:
 
     ```sh
-    restish sdx upsert-oas-service
+    restish p2p upsert-oas-service
     ```
 
     Example:
 
     ```sh
-    restish sdx upsert-oas-service \
+    restish p2p upsert-oas-service \
       ministry-of-citz \
       --subsystem MY-NEW-SUBSYSTEM \
       --rsh-header "Content-Type: application/json" \
@@ -76,13 +76,13 @@ messages on the topics described in the AsyncAPI.
     Help information about the operation:
 
     ```sh
-    restish sdx provision-config-from-pattern
+    restish p2p provision-config-from-pattern
     ```
 
     Example call:
 
     ```sh
-    restish sdx provision-config-from-pattern \
+    restish p2p provision-config-from-pattern \
       ministry-of-citz events-publisher.r1 \
       --action apply \
       parameters:{serviceId:"LAB.USR.ACOPE.HELLO-WORLD-APPLICATION.v0"}
@@ -109,7 +109,7 @@ details so that it can start to receive messages from the publisher.
     Help information about the operation:
 
     ```sh
-    restish sdx provision-config-from-pattern
+    restish p2p provision-config-from-pattern
     ```
 
     Example call:
@@ -124,7 +124,7 @@ details so that it can start to receive messages from the publisher.
           "webhookUrl": "https://bright-island-08.webhook.cool"
         }
       }' | \
-    restish sdx provision-config-from-pattern \
+    restish p2p provision-config-from-pattern \
       ministry-of-citz \
       --action apply
     ```
