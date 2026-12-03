@@ -100,7 +100,7 @@ Use cases for `client-hosted`:
 
 ### Prerequisites
 
-- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
+- [Install Restish CLI](../reference/restish-cli.md)
 
 ### Establish a new runtime group
 

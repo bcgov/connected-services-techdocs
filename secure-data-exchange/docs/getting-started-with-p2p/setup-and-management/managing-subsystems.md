@@ -78,7 +78,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
+- [Install Restish CLI](../reference/restish-cli.md)
 
 ### Register a subsystem
 

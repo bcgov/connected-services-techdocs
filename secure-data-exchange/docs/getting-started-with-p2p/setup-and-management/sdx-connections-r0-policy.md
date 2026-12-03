@@ -9,19 +9,19 @@ configure their connection resources before the consumer calls the service.
 
 R0 defaults use edge signing and verification. They do not install the R1 token,
 ACL or token-exchange upgrades. For Common SSO integration and scope-based
-access, follow [Connecting a Service](/how-to/sdx-connections.md). The `.r1`
+access, follow [Connecting a Service](connecting-a-service.md). The `.r1`
 suffix in gateway resource pattern names is a pattern revision; it does not
 change the connection's `SDX.R0.00` authorization policy.
 
 ## Prerequisites
 
-- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
-- Use the Playground configuration from [SDX environments](/reference/sdx/environments.md).
-- Complete [organization onboarding](/how-to/sdx-org-onboarding.md) and
-  [subsystem registration](/how-to/sdx-subsystems.md).
+- [Install Restish CLI](../reference/restish-cli.md)
+- Use the Playground configuration from [SDX environments](../environments.md).
+- Complete [organization onboarding](onboarding-an-organization.md) and
+  [subsystem registration](managing-subsystems.md).
 - Identify the provider's registered service `name` (the connection `serviceId`)
   and your consumer subsystem ID (`clientId`).
-- Confirm the participating [runtime groups](/how-to/sdx-edge-runtime-groups.md)
+- Confirm the participating [runtime groups](install-an-edge-runtime-group.md)
   are ready and agree the service's authentication requirements with the
   provider.
 
@@ -130,7 +130,7 @@ restish p2p upsert-connection \
 ```
 
 For details on configuring the `sdx-p2p-consumer.r1` pattern, go to
-[Connection Resources](/how-to/sdx-connection-resources.md).
+[Connection Resources](connection-resources.md).
 
 ### Provider side
 
@@ -167,7 +167,7 @@ restish p2p upsert-connection \
 ```
 
 For details on configuring the `sdx-p2p-provider.r1` pattern, go to
-[Connection Resources](/how-to/sdx-connection-resources.md).
+[Connection Resources](connection-resources.md).
 
 ## Call the service (consumer)
 
@@ -191,7 +191,7 @@ provider.
 Leave `stripPath` at its default `false` so the provider edge receives the route
 prefix. You do not need to supply `X-Service-Id`; SDX sets it from the selected
 connection. See the
-[Connection Resources](/how-to/sdx-connection-resources.md) for route
+[Connection Resources](connection-resources.md) for route
 selection and header handling.
 
 ## Connection management

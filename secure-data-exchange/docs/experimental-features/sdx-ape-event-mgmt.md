@@ -44,7 +44,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
+- [Install Restish CLI](../getting-started-with-p2p/reference/restish-cli.md)
 
 ### Register an async service
 

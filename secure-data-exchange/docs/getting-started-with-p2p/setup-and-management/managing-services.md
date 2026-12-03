@@ -52,7 +52,7 @@ Use cases:
 
 ### Prerequisites
 
-- [Install Restish CLI](/getting-started-with-p2p/reference/restish-cli/)
+- [Install Restish CLI](../reference/restish-cli.md)
 
 ### Building a service API
 
@@ -99,7 +99,7 @@ Use synthetic identities and test data. Confirm the emulator's subject-token
 and Edge Runtime signing-key trust with your operator before testing; emulator
 results do not establish that a live P2P connection is approved or provisioned.
 
-For details about the API and using within your test harness, refer to the [P2P Emulator Guide](/getting-started-with-p2p/reference/p2p-emulator-guide/).
+For details about the API and using within your test harness, refer to the [P2P Emulator Guide](../reference/p2p-emulator-guide.md).
 
 ### Register a service
 
