@@ -70,6 +70,8 @@ Use cases:
 
 This sets up a protected URL that can be used by the Resource Server to publish
 messages on the topics described in the AsyncAPI.
+It uses the `events-publisher.r1`
+[gateway pattern](../getting-started-with-p2p/reference/gateway-patterns.md).
 
 === "Restish CLI"
 

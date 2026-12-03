@@ -257,15 +257,10 @@ contact the APS team.
 
 #### Provision default routes and controls
 
-You can now call the API to preview and then publish Gateway configuration
-containing the default routing rules for the runtime group.
-
-Actions available:
-
-- `preview` : see what configuration the pattern produced
-- `apply` : apply the configuration
-- `diff` : dry run showing what will be updated if the `apply` is used
-- `delete` : deletes the configuration
+Run the `sdx-runtime-group.r1` [gateway pattern](../reference/gateway-patterns.md)
+to publish the default routing rules for the runtime group. Run it with
+`--action preview` or `--action diff` first to check the configuration, then
+with `--action apply`.
 
 === "Restish CLI"
 
@@ -283,29 +278,6 @@ Actions available:
       --action apply \
       'parameters:{ runtimeGroupName: newrg, environment: lab }'
     ```
-
-!!! note "Required authorization scope"
-
-    The generated help for `provision-config-from-pattern` lists
-    `System.Manage` as the required scope. The endpoint checks
-    `GatewayPattern.Publish` on the runtime namespace (for example
-    `<namespace>:GatewayPattern.Publish`). Registration grants that scope to
-    the System Admin who registered the runtime.
-
-    `GatewayPattern.Publish` allows the caller to run `preview`, `diff`,
-    `apply`, and `delete`. `diff` and `apply` also publish to GWA. That step
-    uses `GatewayConfig.Publish` on the internal `sdx-provisioner` client.
-    `preview` returns the generated configuration before that publish, so it
-    only needs `GatewayPattern.Publish`.
-
-!!! note "Reading `diff` results"
-
-    `diff` is a dry run. The response still includes an `applied` count and a
-    per-provider `status: applied` when nothing changed. Those fields mean
-    the dry run was processed. They are not the number of gateway changes
-    committed. Check `details.message` (for example
-    `Dry-run. No changes applied.`) and the Created/Updated/Deleted summary
-    for the proposed changes. Use `apply` to commit them.
 
 #### Verification test
 
@@ -337,9 +309,8 @@ Ask the runtime group operator for the edge public certificate and save it
 as `tls.crt`. Publish only that public certificate. Do not publish the
 private key.
 
-Provisioning keys is done using the same `provision-config-from-pattern`
-operation/endpoint as the default Gateway routes and controls, but using the
-`sdx-keys.r1` pattern. The `sdx-keys.r1` pattern is also used later to rotate keys.
+Add the key with the `sdx-keys.r1` [gateway pattern](../reference/gateway-patterns.md).
+You use the same pattern later to rotate keys.
 
 The new public key is appended to the key set, and the key id (`kid`) is `{urn}:{8-hex}`
 (the first eight hex digits of a UUID). Example:

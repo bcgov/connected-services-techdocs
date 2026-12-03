@@ -197,6 +197,8 @@ For details about environments, visit [P2P Environments](../environments.md).
 
 You will then be able to use this information to update the
 public key details with the new certificate in the JWKS registry.
+Use the `sdx-keys.r1` [gateway pattern](../reference/gateway-patterns.md)
+to do this. Run it with `--action diff` first to check the change.
 
 === "Restish CLI"
 
