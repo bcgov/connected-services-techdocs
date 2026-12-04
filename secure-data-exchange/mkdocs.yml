@@ -1,5 +1,5 @@
 site_name: "Peer-to-Peer Documentation"
-site_description: "Documentation for Peer-to-Peer (P2P)"
+site_description: "Learn hoow to use Peer-to-Peer (P2P), a Connected Services capability that enables trusted connections for information exchange between organizational systems."
 docs_dir: "docs"
 repo_url: "https://github.com/bcgov/connected-services-techdocs"
 edit_uri: edit/main/secure-data-exchange/docs/
