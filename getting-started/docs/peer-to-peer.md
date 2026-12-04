@@ -57,7 +57,7 @@ Once onboarded:
 
 P2P Edge Servers provide the secure connection used by participating organizations.
 
-For more details including setup instructions, see [Getting started with P2P documentation](/docs/default/component/secure-data-exchange-techdocs/).
+For more details including setup instructions, see [Getting started with P2P documentation](/docs/default/component/peer-to-peer-techdocs/).
 
 ## Privacy and security responsibilities
 
@@ -68,4 +68,4 @@ Using P2P does not replace an organization's responsibility to meet its own priv
 See [Privacy and security](privacy-and-security.md) for more information about organizational responsibilities and accountability.
 
 ## Where to go next
-- [Getting started with P2P documentation](/docs/default/component/secure-data-exchange-techdocs/)
+- [Getting started with P2P documentation](/docs/default/component/peer-to-peer-techdocs/)

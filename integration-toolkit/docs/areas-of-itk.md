@@ -16,7 +16,7 @@ The ability to check eligibility against authoritative sources, for things like 
 
 ### Peer-to-Peer (P2P)
 
-A service for secure, formal data exchange between specific government agencies and external partners. Read the [P2P documentation](/docs/default/Component/secure-data-exchange-techdocs/) for details.
+A service for secure, formal data exchange between specific government agencies and external partners. Read the [P2P documentation](/docs/default/Component/peer-to-peer-techdocs/) for details.
 
 ### API Services Portal
 
