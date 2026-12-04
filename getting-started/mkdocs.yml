@@ -9,7 +9,7 @@ nav:
     - building-blocks.md
     - authoritative-data-register.md
     - eligibility-factor-verification.md
-    - secure-data-exchange.md
+    - peer-to-peer.md
     - api-services-portal.md    
     - integration-toolkit.md
     - privacy-and-security.md

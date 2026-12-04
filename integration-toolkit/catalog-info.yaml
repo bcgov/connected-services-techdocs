@@ -20,6 +20,7 @@ metadata:
     - eligibility
     - eligibility-factor-verification 
     - secure-data-exchange
+    - peer-to-peer
     - privacy
     - security
     - governance
