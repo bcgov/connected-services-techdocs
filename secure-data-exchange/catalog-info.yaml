@@ -3,7 +3,7 @@ kind: Component
 metadata:
   name: peer-to-peer-techdocs
   title: Peer-to-Peer Documentation
-  description: Learn hoow to use Peer-to-Peer (P2P), a Connected Services capability that enables trusted connections for information exchange between organizational systems.
+  description: Learn how to use Peer-to-Peer (P2P), a shared capability that simplifies how organizations securely exchange information between their systems.
   annotations:
     github.com/project-slug: bcgov/connected-services-techdocs
     backstage.io/techdocs-ref: dir:.
