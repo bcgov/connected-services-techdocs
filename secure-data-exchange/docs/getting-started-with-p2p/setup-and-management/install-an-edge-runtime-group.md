@@ -567,6 +567,10 @@ existing key.
 
 As the System Admin, follow these steps for an overlap rotation.
 
+1. Ask the runtime group operator to
+   [check the installed chart version](#check-the-installed-chart-version)
+   before you request a token.
+
 1. [Request a new signing token](#request-a-one-time-use-certificate-signing-token)
    and send it securely to the runtime group operator. Ask the operator to
    [stage the new certificate](#stage-the-new-certificate) and send you
@@ -677,21 +681,51 @@ Use this body to remove an outgoing key after the overlap period.
     the previous certificate and restart. Remove the new `kid` only after
     verifiers no longer receive traffic signed with it.
 
+#### Check the installed chart version
+
+!!! warning "Check before planned rotation or failed-key recovery"
+
+    This procedure requires `sdx-edge` chart **0.3.11 or later**. Versions
+    before `0.3.9` can overwrite live secrets and restart Kong before the
+    new key is published. Versions `0.3.9` and `0.3.10` lack the `stg`
+    environment settings. If the installed version is below `0.3.11`, stop
+    and coordinate a separate chart upgrade with APS. Repeat this check
+    after the upgrade.
+
+As the runtime group operator, select the existing release's namespace
+and set `EDGE_ID` to its Helm release name. This example uses `jq` to read
+the chart version from `helm list`. It accepts stable releases in
+`major.minor.patch` format and checks the minimum version.
+
+```sh
+CHART_VERSION=$(
+  helm list --deployed --filter "^${EDGE_ID:?Set EDGE_ID first}$" -o json |
+    jq -er '.[].chart
+      | select(test("^sdx-edge-[0-9]+[.][0-9]+[.][0-9]+$"))
+      | ltrimstr("sdx-edge-")
+      | select((split(".") | map(tonumber)) >= [0, 3, 11])'
+)
+echo "Installed chart version: ${CHART_VERSION:?Stop and check the release and chart version}"
+```
+
+If the check fails or returns no version, stop and verify the release with
+APS. Keep the same shell and namespace for staging, promotion and reset.
+Use the exact installed chart version for all three steps. If you use
+deployment automation, check and pin the same version in your configuration.
+
 #### Stage the new certificate
 
-As the runtime group operator, use this procedure for both planned rotation
-and failed-key recovery. Select the existing release's namespace and set
-`EDGE_ID` to its Helm release name. Use the installed chart version for all
-three upgrades below. The examples use version `1.1.2`.
+After the [version check](#check-the-installed-chart-version) succeeds,
+tell the System Admin you are ready for a new signing token.
 
 Set `P2P_TOKEN` to the new one-time token from the System Admin. Keep
 `bootstrap.stageSecret=true` so the bootstrap job writes to `-client-next`
 and leaves the live certificates and running edge in place.
 
 ```sh
-export CHART_VERSION="1.1.2"
 helm upgrade "${EDGE_ID}" oci://ghcr.io/bcgov/aps-devops/sdx-edge \
-  --version "${CHART_VERSION}" --reuse-values --wait --wait-for-jobs \
+  --version "${CHART_VERSION:?Check the installed chart version first}" \
+  --reuse-values --wait --wait-for-jobs \
   --set-string bootstrap.tls.token="${P2P_TOKEN}" \
   --set bootstrap.stageSecret=true \
   --set rotation.promote=false
@@ -717,7 +751,8 @@ removes the bootstrap job. Use a new nonce for each promotion.
 
 ```sh
 helm upgrade "${EDGE_ID}" oci://ghcr.io/bcgov/aps-devops/sdx-edge \
-  --version "${CHART_VERSION}" --reuse-values --wait \
+  --version "${CHART_VERSION:?Check the installed chart version first}" \
+  --reuse-values --wait \
   --set-string bootstrap.tls.token="" \
   --set bootstrap.stageSecret=false \
   --set rotation.promote=true \
@@ -730,7 +765,8 @@ flag to prevent later upgrades from repeating the promotion. Check the rollout.
 
 ```sh
 helm upgrade "${EDGE_ID}" oci://ghcr.io/bcgov/aps-devops/sdx-edge \
-  --version "${CHART_VERSION}" --reuse-values --wait \
+  --version "${CHART_VERSION:?Check the installed chart version first}" \
+  --reuse-values --wait \
   --set rotation.promote=false
 kubectl rollout status "deployment/sdx-edge-${EDGE_ID}"
 ```
@@ -759,6 +795,10 @@ If renewal cannot recover and a new private key is required, follow the
 
     `replace` removes `targetKid` immediately and may interrupt verification.
     Skip the overlap and deletion steps. Use `rotate` for planned key changes.
+
+1. The runtime group operator
+   [checks the installed chart version](#check-the-installed-chart-version)
+   and confirms that the edge supports staged rotation.
 
 1. The System Admin [requests a new signing token](#request-a-one-time-use-certificate-signing-token)
    and sends it securely to the runtime group operator. The operator
