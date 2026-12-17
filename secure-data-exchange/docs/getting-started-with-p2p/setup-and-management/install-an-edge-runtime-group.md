@@ -102,9 +102,13 @@ Use cases for `client-hosted`:
 ### Prerequisites
 
 - The System Admin has [installed the Restish CLI](../reference/restish-cli.md).
-- The runtime group operator has access to a Kubernetes or OpenShift namespace
-  and can use Helm 3 and `kubectl` to create workloads, jobs, secrets, routes,
-  and role-based access controls.
+- The runtime group operator has access to a Kubernetes or OpenShift namespace,
+  directly or through approved deployment automation, with permission to create
+  workloads, jobs, secrets, routes, and role-based access controls.
+- The deployment mechanism can install OCI Helm charts and provide their
+  required values. The operator can also inspect the resulting workloads and
+  retrieve the generated public certificate, either directly or through the
+  deployment automation.
 - The organization has an internet-facing IP address that routes TCP port 443
   to the client cluster.
 - The client cluster can pull the P2P Edge Runtime Group chart and images and
@@ -260,6 +264,13 @@ values to deploy the edge. Do not reuse a token that has already been spent.
 
 #### Deploy the runtime group infrastructure
 
+The Edge Runtime Group is distributed as an OCI Helm chart. The Helm and
+`kubectl` commands below are a reference CLI procedure. You can deploy the
+chart with Helm directly or with automation capable of installing Helm charts,
+such as Terraform or a GitOps tool. The automation must supply the same chart
+values and let the operator verify the deployment and retrieve the public
+certificate.
+
 The runtime group operator selects the target namespace and sets the values
 provided by the System Admin:
 
@@ -287,8 +298,15 @@ helm upgrade --install "${EDGE_ID}" \
 The command waits for the one-time certificate bootstrap job and the deployed
 workloads. Do not continue if it fails. Review the failed Kubernetes job or
 workload, correct the problem, and request a new token if the one-time token
-was spent. Do not commit the token or save it in documentation. Remove it from
-the shell after the installation finishes:
+was spent.
+
+Treat the bootstrap token as a secret. Deployment tools can retain submitted
+values in logs, release metadata, or state files. For example, marking a
+Terraform value as sensitive redacts it from some output but does not prevent
+it from being stored in state. Before using automation, confirm its secret and
+state handling, restrict access, and use an approved ephemeral secret-injection
+method where possible. Do not commit the token or save it in documentation.
+Remove it from the shell after the installation finishes:
 
 ```sh
 unset P2P_TOKEN
