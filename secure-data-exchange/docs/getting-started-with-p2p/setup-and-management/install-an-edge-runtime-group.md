@@ -78,8 +78,8 @@ The steps described in this page are performed by the following roles:
 
 | Role | Function |
 |---|---|
-| System Admin | Request a runtime group, publish its routes, and publish and retire its public keys |
-| Runtime group operator | Deploy the edge, prepare a replacement certificate, and restart the edge |
+| System Admin | Request a runtime group and certificate signing token, publish its routes, and publish, replace, and retire its public keys |
+| Runtime group operator | Deploy the edge in the client cluster, provide its public certificate, monitor certificate renewal, prepare replacement certificates, and restart the edge |
 
 !!! note "Community Hosted"
 
@@ -97,10 +97,20 @@ Use cases for `client-hosted`:
   - Verification test
   - Add public key to the registry
 - Rotate runtime group keys
+- Troubleshoot certificate renewal
 
 ### Prerequisites
 
-- [Install Restish CLI](../reference/restish-cli.md)
+- The System Admin has [installed the Restish CLI](../reference/restish-cli.md).
+- The runtime group operator has access to a Kubernetes or OpenShift namespace
+  and can use Helm 3 and `kubectl` to create workloads, jobs, secrets, routes,
+  and role-based access controls.
+- The organization has an internet-facing IP address that routes TCP port 443
+  to the client cluster.
+- The client cluster can pull the P2P Edge Runtime Group chart and images and
+  reach the P2P control plane and certificate authority for its environment.
+- Both roles have agreed on the runtime group name and one of the
+  [P2P environment labels](../environments.md#environment-labels).
 
 ### Establish a new runtime group
 
@@ -120,7 +130,7 @@ will be used to route traffic to this runtime group.
     ```sh
     restish p2p create-runtime-group \
       my-org \
-      'name: newrg, environment: lab, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
+      'name: newrg, environment: apstst, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
     ```
 
 === "Reference"
@@ -136,9 +146,8 @@ will be used to route traffic to this runtime group.
     ```json
     {
       "name": "abc123",
-      "environment": "dev",
+      "environment": "apstst",
       "sdxEndpoint": "https://142.34.194.118:443",
-      "consumerEndpoint": "http://internal.abc123.servers.sdx",
       "hostedOrganizations": ["ministry-X", "ministry-Y"]
     }
     ```
@@ -148,7 +157,7 @@ will be used to route traffic to this runtime group.
     | `name` | Unique identifier (lowercase alphanumeric text between 3 and 8 characters) |
     | `environment` | Target environment |
     | `sdxEndpoint` | Routable IP-based endpoint from the internet (example above is the Gold ingress IP) |
-    | `consumerEndpoint` | Domain that the Runtime Group uses automatically (port 8000, internal.\<EDGE_DOMAIN>) |
+    | `consumerEndpoint` | Optional. When omitted, P2P generates `http://internal.<name>.<environment>.servers.sdx` for traffic from systems inside the client network on port 8000 |
     | `hostedOrganizations` | List of all the organizations that are permitted to use this particular Runtime Group |
 
 ### Register a runtime group gateway
@@ -231,7 +240,7 @@ This is performed by a System Admin to request a new cert signing token.
 
     ```sh
     restish p2p generate-one-time-use-token \
-      my-org newrg lab
+      my-org newrg apstst
     ```
 
 === "Reference"
@@ -245,15 +254,63 @@ This is performed by a System Admin to request a new cert signing token.
     - `{environment}=<target-environment>`
 
 The response includes a one-time token. Send that token to the runtime group
-operator with the runtime group name and the IP address from `sdxEndpoint`.
-The operator uses it to deploy the edge. Do not reuse a token that has
-already been spent.
+operator using an approved secure method. Include the runtime group name,
+environment, and the IP address from `sdxEndpoint`. The operator uses these
+values to deploy the edge. Do not reuse a token that has already been spent.
 
 #### Deploy the runtime group infrastructure
 
-The runtime group operator deploys the edge after you send the certificate
-signing token. If that deployment is not possible in your infrastructure,
-contact the APS team.
+The runtime group operator selects the target namespace and sets the values
+provided by the System Admin:
+
+```sh
+export P2P_TOKEN="<one-time-use-token>"
+export IP="142.34.194.118"
+export EDGE_ID="newrg"
+export ENVIRONMENT="apstst"
+export DOMAIN="${EDGE_ID}.${ENVIRONMENT}.servers.sdx"
+```
+
+Install the Edge Runtime Group chart:
+
+```sh
+helm upgrade --install "${EDGE_ID}" \
+  --wait --wait-for-jobs \
+  --set-string bootstrap.tls.token="${P2P_TOKEN}" \
+  --set bootstrap.tls.cn="${DOMAIN}" \
+  --set bootstrap.tls.ip="${IP}" \
+  --set route.host="${DOMAIN}" \
+  --set environment="${ENVIRONMENT}" \
+  oci://ghcr.io/bcgov/aps-devops/sdx-edge
+```
+
+The command waits for the one-time certificate bootstrap job and the deployed
+workloads. Do not continue if it fails. Review the failed Kubernetes job or
+workload, correct the problem, and request a new token if the one-time token
+was spent. Do not commit the token or save it in documentation. Remove it from
+the shell after the installation finishes:
+
+```sh
+unset P2P_TOKEN
+```
+
+Confirm that the Edge Runtime Group deployment is available:
+
+```sh
+kubectl rollout status "deployment/sdx-edge-${EDGE_ID}"
+```
+
+Export the public certificate and send `tls.crt` to the System Admin using an
+approved secure method. Do not export or send the private key.
+
+```sh
+kubectl get secret "sdx-edge-${EDGE_ID}-client" \
+  -o jsonpath='{.data.tls\.crt}' | base64 --decode > tls.crt
+```
+
+For chart configuration details, see the
+[P2P Edge Runtime Group chart](https://github.com/bcgov/aps-devops/tree/main/sdx).
+If deployment is not possible in your infrastructure, contact the APS team.
 
 #### Provision default routes and controls
 
@@ -276,7 +333,7 @@ with `--action apply`.
     restish p2p provision-config-from-pattern \
       my-org sdx-runtime-group.r1 \
       --action apply \
-      'parameters:{ runtimeGroupName: newrg, environment: lab }'
+      'parameters:{ runtimeGroupName: newrg, environment: apstst }'
     ```
 
 #### Verification test
@@ -314,7 +371,7 @@ You use the same pattern later to rotate keys.
 
 The new public key is appended to the key set, and the key id (`kid`) is `{urn}:{8-hex}`
 (the first eight hex digits of a UUID). Example:
-`urn:ca:bc:sdx:edge:newrg:lab:8875a149`.
+`urn:ca:bc:sdx:edge:newrg:apstst:8875a149`.
 
 === "Restish CLI"
 
@@ -333,7 +390,7 @@ The new public key is appended to the key set, and the key id (`kid`) is `{urn}:
       'parameters:{
         certificatePem[0]: @tls.crt,
         runtimeGroupName: newrg,
-        environment: lab
+        environment: apstst
       }'
     ```
 
@@ -347,7 +404,7 @@ The new public key is appended to the key set, and the key id (`kid`) is `{urn}:
       "pattern": "sdx-keys.r1",
       "parameters": {
         "runtimeGroupName": "<runtime-group-name>",
-        "environment": "lab|dev|test|prod",
+        "environment": "<p2p-environment-label>",
         "certificatePem": ["<public-certificate-pem-format>"],
         "operation": "add"
       }
@@ -365,8 +422,8 @@ A successful `apply` or `diff` returns structured `changes` information:
   "operation": "add",
   "added": [
     {
-      "kid": "urn:ca:bc:sdx:edge:newrg:lab:8875a149",
-      "name": "sdx.keys.newrg.lab.edge:8875a149"
+      "kid": "urn:ca:bc:sdx:edge:newrg:apstst:8875a149",
+      "name": "sdx.keys.newrg.apstst.edge:8875a149"
     }
   ],
   "removed": [],
@@ -403,6 +460,21 @@ The listed `kid`s should include the value from `changes.added`.
     or publish the key set. Until `sdx-keys.r1` has been applied, the JWKS
     URL returns `404 Key set not found` and traffic that requires verification
     fails.
+
+#### Confirm the installation is complete
+
+A client-hosted Edge Runtime Group is fully provisioned when:
+
+- the Helm installation and certificate bootstrap job have completed;
+- the `sdx-edge-<runtime-group>` deployment is available;
+- the default routes and controls were applied successfully;
+- the external verification request returns the expected
+  `400 No required SSL certificate was sent` response; and
+- the public JWKS URL contains the `kid` returned when the public certificate
+  was added.
+
+The organization can now continue with the applicable setup in
+[Next steps](#next-steps).
 
 ### Runtime group management
 
@@ -460,7 +532,7 @@ Follow these steps for an overlap rotation:
        operation: rotate,
        certificatePem[0]: @tls-next.crt,
        runtimeGroupName: newrg,
-       environment: lab
+       environment: apstst
      }'
    ```
 
@@ -499,9 +571,9 @@ Follow these steps for an overlap rotation:
      --action apply \
      'parameters:{
        operation: delete,
-       targetKid: "urn:ca:bc:sdx:edge:newrg:lab:3a91b0e2",
+       targetKid: "urn:ca:bc:sdx:edge:newrg:apstst:3a91b0e2",
        runtimeGroupName: newrg,
-       environment: lab
+       environment: apstst
      }'
    ```
 
@@ -515,7 +587,7 @@ The equivalent API request to publish the replacement certificate is:
   "pattern": "sdx-keys.r1",
   "parameters": {
     "runtimeGroupName": "newrg",
-    "environment": "lab",
+    "environment": "apstst",
     "operation": "rotate",
     "certificatePem": ["<new-public-certificate-pem-format>"]
   }
@@ -529,9 +601,9 @@ To remove an outgoing key, send `action=apply` with:
   "pattern": "sdx-keys.r1",
   "parameters": {
     "runtimeGroupName": "newrg",
-    "environment": "lab",
+    "environment": "apstst",
     "operation": "delete",
-    "targetKid": "urn:ca:bc:sdx:edge:newrg:lab:3a91b0e2"
+    "targetKid": "urn:ca:bc:sdx:edge:newrg:apstst:3a91b0e2"
   }
 }
 ```
@@ -555,6 +627,56 @@ To remove an outgoing key, send `action=apply` with:
     After the edge has switched, ask the runtime group operator to restore
     the previous certificate and restart. Remove the new `kid` only after
     verifiers no longer receive traffic signed with it.
+
+### Troubleshooting
+
+#### Certificate renewal fails
+
+The Edge Runtime Group renews its certificate using the existing private key.
+A successful renewal does not require a key registry update because the public
+key and `kid` do not change.
+
+If certificate renewal fails:
+
+1. The runtime group operator reviews the failed certificate renewal job logs
+   and checks cluster access to the environment's certificate authority. Allow
+   the scheduled job to retry transient failures while the current certificate
+   remains valid.
+
+1. If renewal cannot recover and the operator must create a new key and
+   certificate, coordinate with the System Admin and follow the preparation
+   and verification steps in
+   [Rotate runtime group keys](#rotate-runtime-group-keys). Use `replace`
+   instead of `rotate` to replace the failed key. `targetKid` is the active
+   key being replaced:
+
+   ```sh
+   restish p2p provision-config-from-pattern \
+     my-org sdx-keys.r1 \
+     --action apply \
+     'parameters:{
+       operation: replace,
+       targetKid: "urn:ca:bc:sdx:edge:newrg:apstst:3a91b0e2",
+       certificatePem[0]: @tls-next.crt,
+       runtimeGroupName: newrg,
+       environment: apstst
+     }'
+   ```
+
+1. Confirm that `changes.removed` contains `targetKid`, record the replacement
+   `kid` from `changes.added`, and confirm that the public JWKS URL contains
+   the replacement `kid`.
+
+1. Wait at least 300 seconds after publishing the replacement key. Ask the
+   runtime group operator to switch the edge to the replacement certificate
+   and restart it, then make a representative P2P request and confirm that its
+   `X-Edge-Token` uses the replacement `kid`.
+
+`replace` removes `targetKid` when it publishes the replacement. Do not run the
+later `operation=delete` step from the overlap rotation procedure. Unlike
+`rotate`, `replace` does not retain the outgoing key for an overlap period and
+may interrupt verification. Use it for failed-key recovery only. Use the
+overlap rotation procedure for planned key changes.
 
 #### Decommission runtime group
 
