@@ -134,7 +134,7 @@ will be used to route traffic to this runtime group.
     ```sh
     restish p2p create-runtime-group \
       my-org \
-      'name: newrg, environment: apstst, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
+      'name: newrg, environment: stg, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
     ```
 
 === "Reference"
@@ -150,7 +150,7 @@ will be used to route traffic to this runtime group.
     ```json
     {
       "name": "abc123",
-      "environment": "apstst",
+      "environment": "stg",
       "sdxEndpoint": "https://142.34.194.118:443",
       "hostedOrganizations": ["ministry-X", "ministry-Y"]
     }
@@ -244,7 +244,7 @@ This is performed by a System Admin to request a new cert signing token.
 
     ```sh
     restish p2p generate-one-time-use-token \
-      my-org newrg apstst
+      my-org newrg stg
     ```
 
 === "Reference"
@@ -278,7 +278,7 @@ provided by the System Admin:
 export P2P_TOKEN="<one-time-use-token>"
 export IP="142.34.194.118"
 export EDGE_ID="newrg"
-export ENVIRONMENT="apstst"
+export ENVIRONMENT="stg"
 export DOMAIN="${EDGE_ID}.${ENVIRONMENT}.servers.sdx"
 ```
 
@@ -351,7 +351,7 @@ with `--action apply`.
     restish p2p provision-config-from-pattern \
       my-org sdx-runtime-group.r1 \
       --action apply \
-      'parameters:{ runtimeGroupName: newrg, environment: apstst }'
+      'parameters:{ runtimeGroupName: newrg, environment: stg }'
     ```
 
 #### Verification test
@@ -389,7 +389,7 @@ You use the same pattern later to rotate keys.
 
 The new public key is appended to the key set, and the key id (`kid`) is `{urn}:{8-hex}`
 (the first eight hex digits of a UUID). Example:
-`urn:ca:bc:sdx:edge:newrg:apstst:8875a149`.
+`urn:ca:bc:sdx:edge:newrg:stg:8875a149`.
 
 === "Restish CLI"
 
@@ -408,7 +408,7 @@ The new public key is appended to the key set, and the key id (`kid`) is `{urn}:
       'parameters:{
         certificatePem[0]: @tls.crt,
         runtimeGroupName: newrg,
-        environment: apstst
+        environment: stg
       }'
     ```
 
@@ -440,8 +440,8 @@ A successful `apply` or `diff` returns structured `changes` information:
   "operation": "add",
   "added": [
     {
-      "kid": "urn:ca:bc:sdx:edge:newrg:apstst:8875a149",
-      "name": "sdx.keys.newrg.apstst.edge:8875a149"
+      "kid": "urn:ca:bc:sdx:edge:newrg:stg:8875a149",
+      "name": "sdx.keys.newrg.stg.edge:8875a149"
     }
   ],
   "removed": [],
@@ -550,7 +550,7 @@ Follow these steps for an overlap rotation:
        operation: rotate,
        certificatePem[0]: @tls-next.crt,
        runtimeGroupName: newrg,
-       environment: apstst
+       environment: stg
      }'
    ```
 
@@ -589,9 +589,9 @@ Follow these steps for an overlap rotation:
      --action apply \
      'parameters:{
        operation: delete,
-       targetKid: "urn:ca:bc:sdx:edge:newrg:apstst:3a91b0e2",
+       targetKid: "urn:ca:bc:sdx:edge:newrg:stg:3a91b0e2",
        runtimeGroupName: newrg,
-       environment: apstst
+       environment: stg
      }'
    ```
 
@@ -605,7 +605,7 @@ The equivalent API request to publish the replacement certificate is:
   "pattern": "sdx-keys.r1",
   "parameters": {
     "runtimeGroupName": "newrg",
-    "environment": "apstst",
+    "environment": "stg",
     "operation": "rotate",
     "certificatePem": ["<new-public-certificate-pem-format>"]
   }
@@ -619,9 +619,9 @@ To remove an outgoing key, send `action=apply` with:
   "pattern": "sdx-keys.r1",
   "parameters": {
     "runtimeGroupName": "newrg",
-    "environment": "apstst",
+    "environment": "stg",
     "operation": "delete",
-    "targetKid": "urn:ca:bc:sdx:edge:newrg:apstst:3a91b0e2"
+    "targetKid": "urn:ca:bc:sdx:edge:newrg:stg:3a91b0e2"
   }
 }
 ```
@@ -674,10 +674,10 @@ If certificate renewal fails:
      --action apply \
      'parameters:{
        operation: replace,
-       targetKid: "urn:ca:bc:sdx:edge:newrg:apstst:3a91b0e2",
+       targetKid: "urn:ca:bc:sdx:edge:newrg:stg:3a91b0e2",
        certificatePem[0]: @tls-next.crt,
        runtimeGroupName: newrg,
-       environment: apstst
+       environment: stg
      }'
    ```
 
