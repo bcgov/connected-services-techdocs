@@ -31,6 +31,7 @@ nav:
       - Gateway patterns: getting-started-with-p2p/reference/gateway-patterns.md
   - Releases:
       - Overview: releases/index.md
+      - SDX December 17 release: releases/2026-dec.md
       - SDX M2 release: releases/2026-nov.md
       - SDX M1 release: releases/2026-sep.md
   - Support: support.md
