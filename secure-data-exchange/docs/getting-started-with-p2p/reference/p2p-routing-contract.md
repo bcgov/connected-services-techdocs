@@ -26,7 +26,7 @@ Connection parameters stay in
 ## Request path
 
 ```mermaid
-flowchart LR
+flowchart TD
   app[Consumer app]
   consumerEdge[Consumer edge]
   providerEdge[Provider edge]
