@@ -88,10 +88,29 @@ The following instructions cover consumer access requests, provider review and d
 1. For a pending request, select **Approve / Reject**. Check the policy is
    `SDX.R1.00`, the environment, consumer and service identifiers, requester,
    submission ID, integration/client ID and requested scopes.
-1. Contact the consumer to understand their intended use of the service.
-   The access request identifies what access is being requested but not why
-   it is needed. Use this discussion to clarify any missing or unexpected
-   information and assess the request against your service's access requirements.
+1. Contact the consumer's Subsystem Owner and Technical Lead to understand their
+   intended use of the service. The access request identifies what access is
+   being requested but not why it is needed.
+
+    During the discussion, cover the following topics as applicable:
+
+    - The consumer's intended use of the service or data and whether the
+      requested access and scopes meet their needs.
+    - Any required adjustments to the connection, including custom gateway
+      controls such as rate limiting.
+    - Any additional provider-specific onboarding processes or prerequisites.
+    - Any obligations the provider has to return information confirming that
+      a requested service or action has been completed. For example, this
+      information may be required to support the Single Digital Gateway or
+      other digital services.
+    - How applicable requirements and obligations are reflected in policy
+      agreements.
+
+    Before recording the access decision in the SDX Catalogue, communicate
+    the decision, reasons and next steps to the consumer. Explain that they
+    will receive an email confirming the decision. The email does not include
+    the reasons for approval or rejection.
+
 1. Once the review is complete, proceed with the access decision.
    **Cancel** closes the review without making a decision.
 
