@@ -27,7 +27,8 @@ flowchart TD
     A["Consumer requests access through CSS"] --> B{"Automatic check: P2P organization setup and CSS integration linking complete?"}
     B -->|No| C["Request held until required P2P setup is complete"]
     B -->|Yes| D["Provider Access Manager reviews the request in Member Console"]
-    D --> E{"Access approved?"}
+    D --> I["Provider Access Manager contacts the consumer to understand their intended use of the service"]
+    I --> E{"Access approved?"}
     E -->|No| F["Consumer receives the decision"]
     E -->|Yes| G(["Automatic provisioning completes"])
     G --> H["Consumer confirms access and tests the service"]
@@ -71,9 +72,11 @@ The following instructions cover consumer access requests, provider review and d
    and requested scopes before submitting.
 1. Submit the request and retain its submission identifier and the consumer and
    service identifiers for follow-up with the provider's Access Manager.
-1. Wait for the provider's decision. A submitted request does not itself grant
-   access. After approval, confirm the integration has received the approved
-   scopes and the P2P connection is provisioned before testing a service call.
+1. The provider's Access Manager will contact you to discuss your intended
+   use of the service before making an access decision. A submitted request
+   does not itself grant access. After approval, confirm the integration has
+   received the approved scopes and the P2P connection is provisioned before
+   testing a service call.
 
 ### Review a request in the SDX Catalogue (provider)
 
@@ -84,10 +87,14 @@ The following instructions cover consumer access requests, provider review and d
    by subsystem; locate the consumer-to-service pair for your service.
 1. For a pending request, select **Approve / Reject**. Check the policy is
    `SDX.R1.00`, the environment, consumer and service identifiers, requester,
-   submission ID, integration/client ID and requested scopes. Compare them with
-   the consumer's request and your service's access requirements.
-1. If information is missing or unexpected, confirm it with the requester before
-   deciding. **Cancel** closes the review without making a decision.
+   submission ID, integration/client ID and requested scopes.
+1. Contact the consumer to understand their intended use of the service.
+   The access request identifies what access is being requested but not why
+   it is needed. Use this discussion to clarify any missing or unexpected
+   information and assess the request against your service's access requirements.
+1. Once the review is complete, proceed with the access decision.
+   **Cancel** closes the review without making a decision.
+
 
 ### Approve or reject in the SDX Catalogue (provider)
 
