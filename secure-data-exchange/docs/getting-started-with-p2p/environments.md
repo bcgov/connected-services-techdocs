@@ -75,6 +75,7 @@ the operator cluster. Use the public URL instead.
 |---|---|
 | `apsdev` | `https://pzgw-api-gov-bc-ca.dev.api.gov.bc.ca` |
 | `apstst` | `https://pzgw-api-gov-bc-ca.test.api.gov.bc.ca` |
+| `stg` | `https://pzgw.dev.api.gov.bc.ca` |
 | `bct` | `https://pzgw.test.api.gov.bc.ca` |
 | `bc` | `https://pzgw.api.gov.bc.ca` |
 

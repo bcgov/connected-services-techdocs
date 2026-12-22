@@ -78,8 +78,8 @@ The steps described in this page are performed by the following roles:
 
 | Role | Function |
 |---|---|
-| System Admin | Request a runtime group, publish its routes, and publish and retire its public keys |
-| Runtime group operator | Deploy the edge, prepare a replacement certificate, and restart the edge |
+| System Admin | Request a runtime group and certificate signing token, publish its routes, and publish, replace, and retire its public keys |
+| Runtime group operator | Deploy the edge in the client cluster, provide its public certificate, monitor certificate renewal, prepare replacement certificates, and restart the edge |
 
 !!! note "Community Hosted"
 
@@ -97,10 +97,29 @@ Use cases for `client-hosted`:
   - Verification test
   - Add public key to the registry
 - Rotate runtime group keys
+- Troubleshoot certificate renewal
 
 ### Prerequisites
 
-- [Install Restish CLI](../reference/restish-cli.md)
+- The System Admin has [installed and configured Restish](../reference/restish-cli.md).
+- The runtime group operator has access to a Kubernetes or OpenShift namespace,
+  directly or through approved deployment automation, with permission to create
+  workloads, jobs, secrets, and role-based access controls. On OpenShift, the
+  operator also needs permission to create Routes.
+- The deployment mechanism can install OCI Helm charts and provide their
+  required values. The operator can also inspect the resulting workloads and
+  retrieve the generated public certificate, either directly or through the
+  deployment automation. The internal route test below uses `kubectl port-forward`,
+  which requires permission to forward ports to a pod.
+- The organization has an internet-facing IP address that routes TCP port 443
+  to the client cluster.
+- The client cluster can pull the P2P Edge Runtime Group chart and images and
+  reach the P2P control plane and certificate authority for its environment.
+  Certificate jobs also need HTTPS access to `dl.k8s.io` and its download
+  redirects to retrieve `kubectl`.
+- Both roles have agreed on the runtime group name and
+  [P2P environment](../environments.md#environment-labels). The examples
+  start in Staging (`stg`) using the Production configuration for Restish.
 
 ### Establish a new runtime group
 
@@ -109,7 +128,7 @@ will be used to route traffic to this runtime group.
 
 === "Restish CLI"
 
-    Help information about the operation to list available runtimes:
+    Help for creating a runtime group:
 
     ```sh
     restish p2p create-runtime-group
@@ -120,7 +139,7 @@ will be used to route traffic to this runtime group.
     ```sh
     restish p2p create-runtime-group \
       my-org \
-      'name: newrg, environment: lab, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
+      'name: newrg, environment: stg, hostedOrganizations: ["my-org"], sdxEndpoint: "https://142.34.194.118:443"'
     ```
 
 === "Reference"
@@ -136,9 +155,8 @@ will be used to route traffic to this runtime group.
     ```json
     {
       "name": "abc123",
-      "environment": "dev",
+      "environment": "stg",
       "sdxEndpoint": "https://142.34.194.118:443",
-      "consumerEndpoint": "http://internal.abc123.servers.sdx",
       "hostedOrganizations": ["ministry-X", "ministry-Y"]
     }
     ```
@@ -148,7 +166,7 @@ will be used to route traffic to this runtime group.
     | `name` | Unique identifier (lowercase alphanumeric text between 3 and 8 characters) |
     | `environment` | Target environment |
     | `sdxEndpoint` | Routable IP-based endpoint from the internet (example above is the Gold ingress IP) |
-    | `consumerEndpoint` | Domain that the Runtime Group uses automatically (port 8000, internal.\<EDGE_DOMAIN>) |
+    | `consumerEndpoint` | Optional. When omitted, P2P generates `http://internal.<name>.<environment>.servers.sdx` for traffic from systems inside the client network on port 8000 |
     | `hostedOrganizations` | List of all the organizations that are permitted to use this particular Runtime Group |
 
 ### Register a runtime group gateway
@@ -169,7 +187,7 @@ default routing policies for this runtime group.
 
 === "Restish CLI"
 
-    Help information about the operation to assign a runtime group:
+    Help for registering the gateway:
 
     ```sh
     restish p2p register-runtime-group-gateway
@@ -231,7 +249,7 @@ This is performed by a System Admin to request a new cert signing token.
 
     ```sh
     restish p2p generate-one-time-use-token \
-      my-org newrg lab
+      my-org newrg stg
     ```
 
 === "Reference"
@@ -245,20 +263,95 @@ This is performed by a System Admin to request a new cert signing token.
     - `{environment}=<target-environment>`
 
 The response includes a one-time token. Send that token to the runtime group
-operator with the runtime group name and the IP address from `sdxEndpoint`.
-The operator uses it to deploy the edge. Do not reuse a token that has
-already been spent.
+operator using an approved secure method. Include the runtime group name,
+environment, and the IP address from `sdxEndpoint`. The operator uses these
+values to deploy the edge. Do not reuse a token that has already been spent.
 
 #### Deploy the runtime group infrastructure
 
-The runtime group operator deploys the edge after you send the certificate
-signing token. If that deployment is not possible in your infrastructure,
-contact the APS team.
+The Edge Runtime Group is distributed as an OCI Helm chart. The Helm and
+`kubectl` commands below are a reference CLI procedure. You can deploy the
+chart with Helm directly or with automation capable of installing Helm charts,
+such as Terraform or a GitOps tool. The automation must supply the same chart
+values and let the operator verify the deployment and retrieve the public
+certificate.
+
+The runtime group operator selects the target namespace and sets the values
+provided by the System Admin:
+
+```sh
+export P2P_TOKEN="<one-time-use-token>"
+export IP="142.34.194.118"
+export EDGE_ID="newrg"
+export ENVIRONMENT="stg"
+export DOMAIN="${EDGE_ID}.${ENVIRONMENT}.servers.sdx"
+```
+
+Choose the routing configuration for your cluster before installing the chart.
+
+- **On OpenShift**, the chart creates a TLS passthrough Route for `${DOMAIN}`
+  by default.
+- **On other Kubernetes clusters**, include `--set use_openshift_resources=false`
+  in the Helm command below. This disables the chart's OpenShift Route and
+  network policies. Configure your ingress or load balancer to pass TCP 443
+  for `${DOMAIN}` through to port 443 of the `sdx-edge-${EDGE_ID}` Service.
+  Leave TLS termination to the edge so it can verify client certificates.
+  Apply equivalent network policies for your cluster and keep the internal
+  HTTP port private.
+
+Install the Edge Runtime Group chart in the selected namespace:
+
+```sh
+helm upgrade --install "${EDGE_ID}" \
+  --wait --wait-for-jobs \
+  --set-string bootstrap.tls.token="${P2P_TOKEN}" \
+  --set bootstrap.tls.cn="${DOMAIN}" \
+  --set bootstrap.tls.ip="${IP}" \
+  --set route.host="${DOMAIN}" \
+  --set environment="${ENVIRONMENT}" \
+  oci://ghcr.io/bcgov/aps-devops/sdx-edge
+```
+
+The command waits for the one-time certificate bootstrap job and the deployed
+workloads. Do not continue if it fails. Review the failed Kubernetes job or
+workload, correct the problem, and request a new token if the one-time token
+was spent.
+
+Treat the bootstrap token as a secret. Deployment tools can retain submitted
+values in logs, release metadata, or state files. For example, marking a
+Terraform value as sensitive redacts it from some output but does not prevent
+it from being stored in state. Before using automation, confirm its secret and
+state handling, restrict access, and use an approved ephemeral secret-injection
+method where possible. Do not commit the token or save it in documentation.
+Remove it from the shell after the installation finishes:
+
+```sh
+unset P2P_TOKEN
+```
+
+Confirm that the Edge Runtime Group deployment is available:
+
+```sh
+kubectl rollout status "deployment/sdx-edge-${EDGE_ID}"
+```
+
+Export the public certificate and send `tls.crt` to the System Admin using an
+approved secure method. Do not export or send the private key.
+
+```sh
+kubectl get secret "sdx-edge-${EDGE_ID}-client" \
+  -o jsonpath='{.data.tls\.crt}' | base64 --decode > tls.crt
+```
+
+For chart configuration details, see the
+[P2P Edge Runtime Group chart](https://github.com/bcgov/aps-devops/tree/main/sdx).
+If deployment is not possible in your infrastructure, contact the APS team.
 
 #### Provision default routes and controls
 
-Run the `sdx-runtime-group.r1` [gateway pattern](../reference/gateway-patterns.md)
-to publish the default routing rules for the runtime group. Run it with
+As the System Admin, run the `sdx-runtime-group.r1`
+[gateway pattern](../reference/gateway-patterns.md) to publish the default
+routing rules for the runtime group. Run it with
 `--action preview` or `--action diff` first to check the configuration, then
 with `--action apply`.
 
@@ -276,19 +369,38 @@ with `--action apply`.
     restish p2p provision-config-from-pattern \
       my-org sdx-runtime-group.r1 \
       --action apply \
-      'parameters:{ runtimeGroupName: newrg, environment: lab }'
+      'parameters:{ runtimeGroupName: newrg, environment: stg }'
     ```
 
 #### Verification test
 
-Running the following should return `400 No required SSL certificate was sent`.
-Replace the host with the runtime group domain and the IP with the address
-from `sdxEndpoint`.
+After the System Admin applies the default routes, the runtime group operator
+checks both sides of the edge using the variables from the deployment step.
+
+**External mTLS check.** From outside the cluster, send a request without a
+client certificate. Expect `400 No required SSL certificate was sent`.
 
 ```sh
-curl -v -k --resolve <runtime-group-host>:443:<ip> \
-  https://<runtime-group-host>
+curl -vk --resolve "${DOMAIN}:443:${IP}" "https://${DOMAIN}/"
 ```
+
+**Internal route check.** Forward a local port to the edge's HTTP Service
+port. Leave this command running during the test.
+
+```sh
+kubectl port-forward "service/sdx-edge-${EDGE_ID}" 18080:80
+```
+
+In a second terminal, set `DOMAIN` to the same value and request the
+internal `/hello` route.
+
+```sh
+curl -i -H "Host: internal.${DOMAIN}" http://127.0.0.1:18080/hello
+```
+
+Expect HTTP 200 and a JSON body with `runtimeGroup` equal to your runtime
+group name (`newrg` in this example). This confirms the edge has loaded the
+default route. Stop the port forward with Ctrl+C.
 
 !!! note "Peer TLS trust"
 
@@ -314,7 +426,7 @@ You use the same pattern later to rotate keys.
 
 The new public key is appended to the key set, and the key id (`kid`) is `{urn}:{8-hex}`
 (the first eight hex digits of a UUID). Example:
-`urn:ca:bc:sdx:edge:newrg:lab:8875a149`.
+`urn:ca:bc:sdx:edge:newrg:stg:8875a149`.
 
 === "Restish CLI"
 
@@ -333,7 +445,7 @@ The new public key is appended to the key set, and the key id (`kid`) is `{urn}:
       'parameters:{
         certificatePem[0]: @tls.crt,
         runtimeGroupName: newrg,
-        environment: lab
+        environment: stg
       }'
     ```
 
@@ -344,10 +456,9 @@ The new public key is appended to the key set, and the key id (`kid`) is `{urn}:
 
     ```json
     {
-      "pattern": "sdx-keys.r1",
       "parameters": {
         "runtimeGroupName": "<runtime-group-name>",
-        "environment": "lab|dev|test|prod",
+        "environment": "<p2p-environment-label>",
         "certificatePem": ["<public-certificate-pem-format>"],
         "operation": "add"
       }
@@ -365,8 +476,8 @@ A successful `apply` or `diff` returns structured `changes` information:
   "operation": "add",
   "added": [
     {
-      "kid": "urn:ca:bc:sdx:edge:newrg:lab:8875a149",
-      "name": "sdx.keys.newrg.lab.edge:8875a149"
+      "kid": "urn:ca:bc:sdx:edge:newrg:stg:8875a149",
+      "name": "sdx.keys.newrg.stg.edge:8875a149"
     }
   ],
   "removed": [],
@@ -384,11 +495,10 @@ Confirm the key set on the public JWKS URL for the environment. See
 /keysets/sdx.edge.<runtime-group>.<environment>/.well-known/jwks.json
 ```
 
-In APS Dev (`apsdev`) the host is
-`https://pzgw-api-gov-bc-ca.dev.api.gov.bc.ca`. For a runtime group `newrg`:
+For `newrg` in Staging (`stg`), check the public key set with this command.
 
-```text
-https://pzgw-api-gov-bc-ca.dev.api.gov.bc.ca/keysets/sdx.edge.newrg.apsdev/.well-known/jwks.json
+```sh
+curl -fsS https://pzgw.dev.api.gov.bc.ca/keysets/sdx.edge.newrg.stg/.well-known/jwks.json
 ```
 
 The listed `kid`s should include the value from `changes.added`.
@@ -403,6 +513,22 @@ The listed `kid`s should include the value from `changes.added`.
     or publish the key set. Until `sdx-keys.r1` has been applied, the JWKS
     URL returns `404 Key set not found` and traffic that requires verification
     fails.
+
+#### Confirm the installation is complete
+
+Confirm all of the following before continuing.
+
+- The Helm installation and certificate bootstrap job have completed.
+- The `sdx-edge-<runtime-group>` deployment is available.
+- The System Admin has successfully applied the default routes and controls.
+- The external verification request returns
+  `400 No required SSL certificate was sent`.
+- The internal `/hello` route returns HTTP 200 and the expected runtime group name.
+- The public JWKS URL contains the `kid` returned when the public certificate
+  was added.
+
+The organization can now continue with the applicable setup in
+[Next steps](#next-steps).
 
 ### Runtime group management
 
@@ -439,16 +565,16 @@ existing key.
     key qualifier, including the key set and all keys. For targeted deletion,
     use `action=apply` with `operation=delete`.
 
-The runtime group operator prepares the new edge certificate and restarts
-the edge. You publish and retire the public keys.
+As the System Admin, follow these steps for an overlap rotation.
 
-Follow these steps for an overlap rotation:
+1. Ask the runtime group operator to
+   [check the installed chart version](#check-the-installed-chart-version)
+   before you request a token.
 
-1. Request a new one-time certificate signing token, the same way as in
-   [Request a one-time-use certificate signing token](#request-a-one-time-use-certificate-signing-token).
-   Send the token to the runtime group operator. Ask the operator to prepare
-   the new certificate without restarting the edge, and to send you the new
-   public certificate. Save that certificate as `tls-next.crt`.
+1. [Request a new signing token](#request-a-one-time-use-certificate-signing-token)
+   and send it securely to the runtime group operator. Ask the operator to
+   [stage the new certificate](#stage-the-new-certificate) and send you
+   `tls-next.crt`.
 
 1. Publish the new public certificate while retaining the existing keys:
 
@@ -460,7 +586,7 @@ Follow these steps for an overlap rotation:
        operation: rotate,
        certificatePem[0]: @tls-next.crt,
        runtimeGroupName: newrg,
-       environment: lab
+       environment: stg
      }'
    ```
 
@@ -480,9 +606,8 @@ Follow these steps for an overlap rotation:
    keeps a verifier that cached only the old key from rejecting the new
    `kid`.
 
-1. Ask the runtime group operator to switch the edge to the new certificate
-   and restart it. The operator should do this only after the rotate `apply`
-   has succeeded and the wait above has elapsed.
+1. Ask the runtime group operator to
+   [promote the staged certificate](#promote-the-staged-certificate).
 
 1. Ask the runtime group operator to confirm that the edge certificate is
    the public certificate you published. Make a representative P2P connection
@@ -499,39 +624,39 @@ Follow these steps for an overlap rotation:
      --action apply \
      'parameters:{
        operation: delete,
-       targetKid: "urn:ca:bc:sdx:edge:newrg:lab:3a91b0e2",
+       targetKid: "urn:ca:bc:sdx:edge:newrg:stg:3a91b0e2",
        runtimeGroupName: newrg,
-       environment: lab
+       environment: stg
      }'
    ```
 
 1. Confirm that the public JWKS URL contains the new `kid` and no retired
    `kid`. Delete the local copy of the public certificate.
 
-The equivalent API request to publish the replacement certificate is:
+For the equivalent API requests, send a
+`PUT /organizations/{org}/patterns/sdx-keys.r1?action=apply`.
+Use this body to publish the new certificate for overlap rotation.
 
 ```json
 {
-  "pattern": "sdx-keys.r1",
   "parameters": {
     "runtimeGroupName": "newrg",
-    "environment": "lab",
+    "environment": "stg",
     "operation": "rotate",
     "certificatePem": ["<new-public-certificate-pem-format>"]
   }
 }
 ```
 
-To remove an outgoing key, send `action=apply` with:
+Use this body to remove an outgoing key after the overlap period.
 
 ```json
 {
-  "pattern": "sdx-keys.r1",
   "parameters": {
     "runtimeGroupName": "newrg",
-    "environment": "lab",
+    "environment": "stg",
     "operation": "delete",
-    "targetKid": "urn:ca:bc:sdx:edge:newrg:lab:3a91b0e2"
+    "targetKid": "urn:ca:bc:sdx:edge:newrg:stg:3a91b0e2"
   }
 }
 ```
@@ -555,6 +680,157 @@ To remove an outgoing key, send `action=apply` with:
     After the edge has switched, ask the runtime group operator to restore
     the previous certificate and restart. Remove the new `kid` only after
     verifiers no longer receive traffic signed with it.
+
+#### Check the installed chart version
+
+!!! warning "Check before planned rotation or failed-key recovery"
+
+    This procedure requires `sdx-edge` chart **0.3.11 or later**. Versions
+    before `0.3.9` can overwrite live secrets and restart Kong before the
+    new key is published. Versions `0.3.9` and `0.3.10` lack the `stg`
+    environment settings. If the installed version is below `0.3.11`, stop
+    and coordinate a separate chart upgrade with APS. Repeat this check
+    after the upgrade.
+
+As the runtime group operator, select the existing release's namespace
+and set `EDGE_ID` to its Helm release name. This example uses `jq` to read
+the chart version from `helm list`. It accepts stable releases in
+`major.minor.patch` format and checks the minimum version.
+
+```sh
+CHART_VERSION=$(
+  helm list --deployed --filter "^${EDGE_ID:?Set EDGE_ID first}$" -o json |
+    jq -er '.[].chart
+      | select(test("^sdx-edge-[0-9]+[.][0-9]+[.][0-9]+$"))
+      | ltrimstr("sdx-edge-")
+      | select((split(".") | map(tonumber)) >= [0, 3, 11])'
+)
+echo "Installed chart version: ${CHART_VERSION:?Stop and check the release and chart version}"
+```
+
+If the check fails or returns no version, stop and verify the release with
+APS. Keep the same shell and namespace for staging, promotion and reset.
+Use the exact installed chart version for all three steps. If you use
+deployment automation, check and pin the same version in your configuration.
+
+#### Stage the new certificate
+
+After the [version check](#check-the-installed-chart-version) succeeds,
+tell the System Admin you are ready for a new signing token.
+
+Set `P2P_TOKEN` to the new one-time token from the System Admin. Keep
+`bootstrap.stageSecret=true` so the bootstrap job writes to `-client-next`
+and leaves the live certificates and running edge in place.
+
+```sh
+helm upgrade "${EDGE_ID}" oci://ghcr.io/bcgov/aps-devops/sdx-edge \
+  --version "${CHART_VERSION:?Check the installed chart version first}" \
+  --reuse-values --wait --wait-for-jobs \
+  --set-string bootstrap.tls.token="${P2P_TOKEN}" \
+  --set bootstrap.stageSecret=true \
+  --set rotation.promote=false
+```
+
+Run `unset P2P_TOKEN` to clear the token from the shell. If the upgrade
+failed, stop and check the bootstrap job. A previous staged certificate
+may still exist. Only export the public certificate after a successful job.
+
+```sh
+kubectl get secret "sdx-edge-${EDGE_ID}-client-next" \
+  -o jsonpath='{.data.tls\.crt}' | base64 --decode > tls-next.crt
+```
+
+Send only `tls-next.crt` to the System Admin. Wait for the System Admin
+to publish the key, verify JWKS and confirm the 300-second wait has elapsed.
+
+#### Promote the staged certificate
+
+After the System Admin gives the go-ahead, the runtime group operator runs
+the promotion job. Clear the spent token with an empty string so Helm
+removes the bootstrap job. Use a new nonce for each promotion.
+
+```sh
+helm upgrade "${EDGE_ID}" oci://ghcr.io/bcgov/aps-devops/sdx-edge \
+  --version "${CHART_VERSION:?Check the installed chart version first}" \
+  --reuse-values --wait \
+  --set-string bootstrap.tls.token="" \
+  --set bootstrap.stageSecret=false \
+  --set rotation.promote=true \
+  --set-string rotation.nonce="$(date +%s)"
+```
+
+The job copies the staged certificate and private key into the live client
+and server secrets and restarts Kong. Once it succeeds, reset the promotion
+flag to prevent later upgrades from repeating the promotion. Check the rollout.
+
+```sh
+helm upgrade "${EDGE_ID}" oci://ghcr.io/bcgov/aps-devops/sdx-edge \
+  --version "${CHART_VERSION:?Check the installed chart version first}" \
+  --reuse-values --wait \
+  --set rotation.promote=false
+kubectl rollout status "deployment/sdx-edge-${EDGE_ID}"
+```
+
+If using deployment automation, preserve the same sequence, including the
+post-upgrade promotion hook and the final reset.
+
+### Troubleshooting
+
+#### Certificate renewal fails
+
+The Edge Runtime Group renews its certificate using the existing private key.
+A successful renewal does not require a key registry update because the public
+key and `kid` do not change.
+
+The runtime group operator checks the logs of the failed Job created by the
+`sdx-edge-<runtime-group>-cert-renewal` CronJob. Check connectivity to the
+certificate authority and `dl.k8s.io`.
+Allow the scheduled job to retry transient failures while the current
+certificate remains valid.
+
+If renewal cannot recover and a new private key is required, follow the
+[rotation procedure](#rotate-runtime-group-keys) with these changes.
+
+!!! warning "Failed-key recovery only"
+
+    `replace` removes `targetKid` immediately and may interrupt verification.
+    Skip the overlap and deletion steps. Use `rotate` for planned key changes.
+
+1. The runtime group operator
+   [checks the installed chart version](#check-the-installed-chart-version)
+   and confirms that the edge supports staged rotation.
+
+1. The System Admin [requests a new signing token](#request-a-one-time-use-certificate-signing-token)
+   and sends it securely to the runtime group operator. The operator
+   [stages the new certificate](#stage-the-new-certificate) and returns
+   `tls-next.crt`.
+
+1. The System Admin uses `replace` with the active `kid` of the failed key
+   as `targetKid`. Substitute the actual `kid` for the example below.
+
+   ```sh
+   restish p2p provision-config-from-pattern \
+     my-org sdx-keys.r1 \
+     --action apply \
+     'parameters:{
+       operation: replace,
+       targetKid: "urn:ca:bc:sdx:edge:newrg:stg:3a91b0e2",
+       certificatePem[0]: @tls-next.crt,
+       runtimeGroupName: newrg,
+       environment: stg
+     }'
+   ```
+
+1. The System Admin confirms that `changes.removed` contains `targetKid`,
+   records the replacement `kid` from `changes.added` and checks that the
+   [public JWKS](#add-public-key-to-the-registry) lists the replacement
+   and no longer lists the failed key.
+
+1. At least 300 seconds after publication, the System Admin asks the operator
+   to [promote the staged certificate](#promote-the-staged-certificate).
+
+1. Verify that a signed P2P request succeeds and the peer accepts the
+   `X-Edge-Token` signed with the replacement `kid`.
 
 #### Decommission runtime group
 
