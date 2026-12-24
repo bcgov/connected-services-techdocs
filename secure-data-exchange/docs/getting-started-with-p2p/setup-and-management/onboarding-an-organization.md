@@ -37,6 +37,8 @@ for the different entry routes.
 
 ```mermaid
 flowchart TD
+    accTitle: Provider onboarding kickoff and initial setup
+    accDescr: The provider requests a kickoff, identifies administrators and discusses hosting with the operator. The operator sets up the organization and updates the ticket so administrators can continue setup.
     A["Organization representative requests a kickoff through JSM"] --> B["Discuss setup with a P2P operator"]
     B --> C["Identify organization representation and System Admins"]
     C --> D["Discuss Edge Runtime Group hosting"]

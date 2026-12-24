@@ -23,6 +23,8 @@ organization setup.
 
 ```mermaid
 flowchart TD
+    accTitle: Provider and consumer onboarding paths
+    accDescr: Providers request a kickoff through JSM. For consumers, a CSS request prompts the operator to arrange a kickoff. Both paths join at the onboarding discussion. The operator registers the organization, assigns administrators, enables community hosting if selected and sends next steps.
     A["Provider: requests a kickoff through JSM"] --> D["Onboarding discussion with a P2P operator"]
     B["Consumer: CSS request identifies P2P setup is needed"] --> C["P2P operator opens a JSM ticket and arranges a kickoff"]
     C --> D
